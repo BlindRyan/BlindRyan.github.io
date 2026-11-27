@@ -73,3 +73,13 @@ footer{border-top:.15rem solid var(--line);margin-top:3rem;padding:1.5rem 0 3rem
 @media (max-width:40rem){ h1{font-size:2rem} }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Project icons */
+.icon{display:block;width:7rem;height:7rem;flex:none;border-radius:1.4rem}
+.card.has-icon{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:1.25rem;align-items:start}
+.pagehead{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;margin-top:1.5rem}
+.pagehead h1{margin:0}
+@media (max-width:40rem){
+  .card.has-icon{grid-template-columns:minmax(0,1fr)}
+  .icon{width:5.5rem;height:5.5rem}
+}
+:root[data-colours=contrast] .icon{outline:.15rem solid var(--line);outline-offset:.15rem}
