@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhino Audio Router | BlindRyan</title>
+<meta name="description" content="Rhino Audio Router: record any program's sound into REAPER, or send a track to any output device. Built for screen readers.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="rhino-audio-router.html" aria-current="page">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<h1>Rhino Audio Router</h1>
+<p class="lede">Record the sound of any program into REAPER, each on its own track, or send a REAPER track to any
+output device. Built for screen reader users: its window uses standard Windows controls, so JAWS and NVDA read it
+without scripts, and it speaks status changes as they happen.</p>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/BlindRyan/raw/rhino-audio-router/downloads/RhinoAudioRouter-windows-x64.zip">Download Rhino Audio Router 0.3.0 (zip, 1.7 MB)</a></li>
+  <li><a class="button" href="https://github.com/BlindRyan/BlindRyan#readme">Full guide</a></li>
+</ul>
+
+<h2>What it does</h2>
+<ul class="points">
+  <li><strong>Capture a program:</strong> bring the sound of Chrome, Discord, Zoom, a game or any other program into a
+  REAPER track to record it. Put it on several tracks to record several programs at once. Your audio interface keeps
+  working through ASIO, and no virtual audio driver is needed.</li>
+  <li><strong>Send a track to a device:</strong> play a track to any Windows output device. With a free virtual cable,
+  such as <a href="https://vb-audio.com/Cable/">VB-CABLE from VB-Audio</a>, programs like Zoom can hear REAPER as a microphone.</li>
+  <li><strong>Announce level</strong> tells you the loudest level over the last 3 seconds, so you know sound is arriving.</li>
+</ul>
+<p>Version 0.3.0. Both jobs have been tested in REAPER. The VST3 version for other recording programs hasn't been tested yet.</p>
+
+<h2>Requirements</h2>
+<ul class="points">
+  <li>Windows 11, or Windows 10 version 2004 or later.</li>
+  <li>REAPER 6.71 or later (OSARA recommended), or another program that loads 64-bit VST3 plugins.</li>
+</ul>
+
+<h2>Install it in REAPER</h2>
+<ol class="steps">
+  <li>Download and unzip <strong>RhinoAudioRouter-windows-x64.zip</strong>. To update an older version, close REAPER first.</li>
+  <li>Copy <strong>RhinoAudioRouter.clap</strong> into <code>C:\Program Files\Common Files\CLAP</code>
+  (create the CLAP folder if it isn't there). Windows asks for administrator permission.</li>
+  <li>Restart REAPER, or open Preferences (<kbd>Ctrl</kbd>+<kbd>P</kbd>), go to Plug-ins, then CLAP, and choose Re-scan.</li>
+  <li>In the FX browser, type <strong>Rhino</strong> to find <strong>CLAP: Rhino Audio Router (BlindRyan)</strong>.</li>
+</ol>
+<p>For other recording programs, copy <strong>RhinoAudioRouter.vst3</strong> into
+<code>C:\Program Files\Common Files\VST3</code> instead, and rescan plugins.</p>
+
+<h2>Record a program</h2>
+<ol class="steps">
+  <li>Insert a track (<kbd>Ctrl</kbd>+<kbd>T</kbd>) and add Rhino Audio Router to its FX.</li>
+  <li>In the plugin window, press <kbd>Tab</kbd> to reach the controls. Leave Mode on
+  "Capture audio from a program", choose the program in the list, and press <kbd>Enter</kbd>. You'll hear "Capturing" and its name.</li>
+  <li>Set the track to <strong>Record: output (stereo)</strong> in its record-arm menu, arm it and record.</li>
+</ol>
+<p>The <a href="https://github.com/BlindRyan/BlindRyan#readme">full guide</a> covers sending a track to Zoom,
+avoiding echo, and what to do if REAPER keeps keys from reaching the plugin.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

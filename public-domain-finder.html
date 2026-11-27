@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Domain Finder | BlindRyan</title>
+<meta name="description" content="Public Domain Finder: search free public domain audio, books, images and video from several archives at once.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html" aria-current="page">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<h1>Public Domain Finder</h1>
+<p class="lede">Search free, public domain audio, books, images and video from seven archives at once.</p>
+<ul class="links">
+  <li><a class="button primary" href="https://blindryan.github.io/Public-Domain-Search/">Open Public Domain Finder</a></li>
+</ul>
+
+<h2>What it does</h2>
+<ul class="points">
+  <li>Searches the Internet Archive (including LibriVox audiobooks and old films), Project Gutenberg,
+  Wikimedia Commons, Openverse, the Art Institute of Chicago, the Metropolitan Museum of Art and NASA, all at once.</li>
+  <li>Sorts results into audio and music, books and texts, images, and video and film, with a count for each.</li>
+  <li>Plays audio and video right on the page, and links to every item's archive page and rights information.</li>
+  <li>Speaks its progress while searching, with an optional ticking sound and a chime when results are ready.</li>
+</ul>
+
+<h2>Accessibility</h2>
+<ul class="points">
+  <li>Every result is a heading: press <kbd>H</kbd> in JAWS or NVDA to move from one to the next.</li>
+  <li>A spoken summary when a search finishes, and focus moves to the results.</li>
+  <li>Text size up to 250%, and light, dark or yellow-on-black colours. One column at any zoom.</li>
+</ul>
+
+<h2>Get it</h2>
+<h3>On the web</h3>
+<p>Nothing to install: <a href="https://blindryan.github.io/Public-Domain-Search/">open Public Domain Finder</a> in any browser.</p>
+<h3>Windows program</h3>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/Public-Domain-Search/releases/latest/download/Public-Domain-Finder-Setup.exe">Download the installer (about 120 MB)</a></li>
+  <li><a class="button" href="https://github.com/BlindRyan/Public-Domain-Search/releases/latest/download/Public-Domain-Finder-Portable.exe">Download the portable version (about 110 MB)</a></li>
+</ul>
+<p>Windows may say "Windows protected your PC", because the program isn't signed with a paid certificate.
+Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+<h3>As an app on Windows, Mac, phones and tablets</h3>
+<p>Install it from Edge, Chrome or Safari for its own window and icon.
+<a href="https://github.com/BlindRyan/Public-Domain-Search/blob/main/INSTALL.md">Step-by-step install instructions for every platform</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

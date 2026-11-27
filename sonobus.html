@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SonoBus accessibility | BlindRyan</title>
+<meta name="description" content="Screen reader accessibility improvements to SonoBus, Mendeni Edition, for JAWS and NVDA.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html" aria-current="page">SonoBus accessibility</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<h1>SonoBus accessibility improvements</h1>
+<p class="lede">SonoBus is a free app for playing music together over the internet. Many of its screens could only
+be used with the JAWS touch cursor. These changes make them work with the keyboard and JAWS or NVDA,
+and with VoiceOver on a Mac.</p>
+
+<h2>What changed</h2>
+<h3>Settings and audio setup</h3>
+<ul class="points">
+  <li>Every control in Settings can be reached with <kbd>Tab</kbd>, and the screen reader follows it.
+  (Before, controls scrolled out of view were reported to the screen reader as off screen.)</li>
+  <li>The audio device, sample rate and buffer size dropdowns have names.</li>
+  <li>The input and output channel lists speak each channel and whether it's on, as you arrow through them.
+  <kbd>Space</kbd> or <kbd>Enter</kbd> turns a channel on or off.</li>
+  <li>Fields that had no name now have one, such as the UDP port, OSC settings and recording options.</li>
+</ul>
+<h3>Connect screen</h3>
+<ul class="points">
+  <li>The private group fields are read correctly.</li>
+  <li>The public groups list reads each group and how many people are in it as you arrow through.</li>
+  <li>The recent groups list reads each group's details.</li>
+</ul>
+<h3>Menus and dropdowns</h3>
+<ul class="points">
+  <li>Every pop-up list, including the input mixer's input group menu, speaks each item as you arrow through.</li>
+  <li>Dropdowns read their current value; arrow keys change it, and <kbd>Alt</kbd>+<kbd>Down Arrow</kbd> opens the list.
+  <kbd>Escape</kbd> returns you to the dropdown.</li>
+</ul>
+<h3>Chat</h3>
+<ul class="points">
+  <li>New chat messages are spoken automatically in your screen reader's voice, without moving you away from what you're doing.
+  <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> turns this on or off.</li>
+  <li><kbd>Alt</kbd>+<kbd>1</kbd> reads the newest message, and <kbd>Alt</kbd>+<kbd>2</kbd> to <kbd>Alt</kbd>+<kbd>9</kbd> read older ones.</li>
+  <li><kbd>Ctrl</kbd>+<kbd>Y</kbd> moves to the chat messages, one message per line, starting at the newest.
+  Use the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> to read them, <kbd>Enter</kbd> to open a link in a message,
+  <kbd>Ctrl</kbd>+<kbd>C</kbd> to copy one, and <kbd>Escape</kbd> to go back to typing.</li>
+  <li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd> moves to the box for typing a message.</li>
+</ul>
+<h3>Spoken messages</h3>
+<ul class="points">
+  <li>Status messages are spoken in your screen reader's own voice instead of a separate Windows voice:
+  people joining and leaving, disconnects, and recordings finishing.</li>
+  <li>Push-to-talk no longer goes off when you press Ctrl, Alt or Cmd with T.</li>
+</ul>
+
+<h2>How to get it</h2>
+<p>The changes have been offered to the SonoBus Mendeni Edition project, so they can become part of the regular
+version. Until then, they're in my copy of SonoBus on GitHub, which builds Windows, Mac and Linux versions automatically:</p>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/sonobus/actions/workflows/build-desktop.yml">Latest builds</a></li>
+  <li><a class="button" href="https://github.com/BlindRyan/sonobus/tree/accessibility-screen-reader-fixes">The code changes</a></li>
+  <li><a class="button" href="https://github.com/mendeni/sonobus/pulls">Pull requests to Mendeni</a></li>
+</ul>
+<div class="note"><p>To download a build: sign in to GitHub, open <strong>Latest builds</strong>, choose the newest successful run,
+and under <strong>Artifacts</strong> choose the download for your system (Windows, macOS or Linux).
+Windows and Mac may warn that the program is from an unknown developer.</p></div>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

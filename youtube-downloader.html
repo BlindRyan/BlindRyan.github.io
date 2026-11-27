@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Accessible YouTube Downloader | BlindRyan</title>
+<meta name="description" content="Simple Accessible YouTube Downloader: search YouTube and download video or audio with JAWS or NVDA.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html" aria-current="page">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<h1>Simple Accessible YouTube Downloader</h1>
+<p class="lede">Search YouTube and download videos (MP4) or audio (MP3), with every control readable by JAWS and NVDA
+and everything done from the keyboard.</p>
+<ul class="links">
+  <li><a class="button primary" href="downloads/Simple-Accessible-YouTube-Downloader.zip">Download (zip, 12 KB)</a></li>
+</ul>
+
+<h2>What it does</h2>
+<ul class="points">
+  <li>Opens in the search box. Type and press <kbd>Enter</kbd>, and you land in the results, with the number of results spoken.
+  Each result reads as title, channel, length and views.</li>
+  <li><kbd>Enter</kbd> on a result downloads it in the format you chose (video or audio).
+  <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> always gets video, and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> always gets audio.</li>
+  <li>Paste a video or playlist link into the search box instead of searching.</li>
+  <li>Speaks progress at 25, 50 and 75 percent and "Download complete" in your screen reader's own voice.
+  <kbd>F2</kbd> speaks the current status at any time.</li>
+  <li>Downloads queue up, so you can keep searching while one runs. <kbd>F1</kbd> lists every keyboard shortcut.</li>
+</ul>
+
+<h2>Install it</h2>
+<ol class="steps">
+  <li>Install <a href="https://www.python.org/downloads/windows/">Python for Windows</a>.
+  During installation, check <strong>Add python.exe to PATH</strong>.</li>
+  <li>Download and unzip <strong>Simple-Accessible-YouTube-Downloader.zip</strong>, for example into your Documents folder.</li>
+  <li>Open the <strong>SimpleAYD</strong> folder and run <strong>setup.bat</strong> once. It installs everything the program needs.</li>
+  <li>Run <strong>start.bat</strong> to open the program.</li>
+</ol>
+<div class="note"><p>Optional: for HD video and MP3 audio, copy <strong>ffmpeg.exe</strong> into the SimpleAYD folder.
+Without it, videos are limited to 720p and audio is saved as M4A. The README in the zip explains where to get it.</p></div>
+
+<h2>If downloads stop working</h2>
+<p>YouTube changes things from time to time. Open the <strong>Help</strong> menu and choose <strong>Update yt-dlp</strong>,
+then restart the program.</p>
+
+<h2>Please download responsibly</h2>
+<p>Only download videos you have the right to save, such as your own uploads, Creative Commons videos,
+or videos whose creators allow it.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

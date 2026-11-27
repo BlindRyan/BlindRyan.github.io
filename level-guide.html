@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Guide for REAPER | BlindRyan</title>
+<meta name="description" content="Level Guide for REAPER: hear your recording level through JAWS, NVDA or VoiceOver as you play or sing.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html" aria-current="page">Level Guide for REAPER</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<h1>Level Guide for REAPER</h1>
+<p class="lede">Hear your recording level through your screen reader as you play, sing or speak:
+"Good, minus 15", "Too quiet, minus 26", "Too loud, minus 9" or "Clipping".</p>
+<ul class="links">
+  <li><a class="button primary" href="downloads/Level-Guide-for-REAPER.zip">Download Level Guide (zip, 5 KB)</a></li>
+</ul>
+<p>You need <a href="https://www.reaper.fm/">REAPER</a> and <a href="https://osara.reaperaccessibility.com/">OSARA</a>,
+the REAPER accessibility extension, on Windows or Mac.</p>
+
+<h2>How it works</h2>
+<p>Add the Level Guide effect to the track you're recording, then press your Level Guide shortcut.
+Your screen reader announces your level when you start playing, and again whenever it moves in or out of the
+recommended range, which is minus 18 to minus 12 dB unless you change it. A steady level isn't repeated.
+Press the shortcut again to turn it off.</p>
+
+<h2>Install it (once)</h2>
+<ol class="steps">
+  <li>Download and unzip <strong>Level-Guide-for-REAPER.zip</strong>.</li>
+  <li>In REAPER, open the <strong>Options</strong> menu and choose <strong>Show REAPER resource path in explorer/finder</strong>.</li>
+  <li>Copy <strong>Level Guide.jsfx</strong> into the <strong>Effects</strong> folder there, and
+  <strong>Level Guide.lua</strong> into the <strong>Scripts</strong> folder.</li>
+  <li>Restart REAPER.</li>
+  <li>Open the action list (press <kbd>?</kbd>), choose <strong>New action</strong>, then <strong>Load ReaScript...</strong>,
+  and choose <strong>Level Guide.lua</strong>.</li>
+  <li>With <strong>Script: Level Guide.lua</strong> selected, choose <strong>Add...</strong>, press the shortcut you want,
+  for example <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>, and confirm.</li>
+</ol>
+
+<h2>Use it</h2>
+<ol class="steps">
+  <li>Add <strong>Level Guide</strong> to the track's FX (press <kbd>F</kbd> on the track and search for it).</li>
+  <li>Arm the track and turn record monitoring on. The effect only hears your live sound while monitoring is on.</li>
+  <li>Press your shortcut. You'll hear "Level guide on".</li>
+  <li>Play or sing, and adjust your gain until you hear "Good".</li>
+  <li>Press the shortcut again to hear "Level guide off".</li>
+</ol>
+
+<h2>Settings</h2>
+<p>With the track selected, press <kbd>P</kbd> and choose Level Guide to change
+<strong>Lowest recommended level</strong>, <strong>Highest recommended level</strong> and
+<strong>Silence below</strong> (quieter than this, nothing is said).</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

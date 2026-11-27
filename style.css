@@ -1,0 +1,75 @@
+/*
+  VOICE: plain and friendly; a musician's workbench of tools that just work.
+  IDEA: a shelf of labelled tool cases, each with what it does and how to get it.
+  PICTURE: the project list itself is the picture; no decoration that a screen reader must skip.
+  COLOUR and TYPE: white or near-black, one strong blue, Atkinson Hyperlegible (made for low vision);
+        yellow-on-black high contrast option. Same settings as Public Domain Finder.
+  LAYOUT: one column, reflows at any zoom; nothing hidden behind hover.
+*/
+:root{
+  --bg:#ffffff; --ink:#111418; --muted:#3d4550; --line:#5c6672; --card:#f4f6f8;
+  --accent:#0a4d8c; --accent-ink:#ffffff; --focus:#c2410c;
+  --scale:1; color-scheme:light;
+}
+:root[data-colours=dark]{
+  --bg:#121417; --ink:#f1f3f5; --muted:#c9d0d8; --line:#8b96a3; --card:#1d2126;
+  --accent:#8cc4ff; --accent-ink:#0b1117; --focus:#ffb066; color-scheme:dark;
+}
+:root[data-colours=contrast]{
+  --bg:#000000; --ink:#ffff00; --muted:#ffff00; --line:#ffff00; --card:#000000;
+  --accent:#ffff00; --accent-ink:#000000; --focus:#00ffff; color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-colours]){
+    --bg:#121417; --ink:#f1f3f5; --muted:#c9d0d8; --line:#8b96a3; --card:#1d2126;
+    --accent:#8cc4ff; --accent-ink:#0b1117; --focus:#ffb066; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(100% * var(--scale));scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;font-size:1.125rem;line-height:1.6;overflow-x:clip}
+a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:.08em}
+a:hover{text-decoration-thickness:.16em}
+:focus-visible{outline:.25rem solid var(--focus);outline-offset:.2rem;border-radius:.2rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--accent-ink);padding:.75rem 1rem;font-weight:700;z-index:10}
+.skip:focus{left:1rem;top:1rem}
+.wrap{max-width:62rem;margin:0 auto;padding:0 max(4vw,1rem)}
+header{border-bottom:.2rem solid var(--ink);padding:1rem 0 1.25rem}
+.site{font-weight:700;font-size:1.25rem}
+nav ul{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+nav a{display:inline-block;padding:.35rem 0;font-weight:700}
+nav a[aria-current=page]{color:var(--ink);text-decoration-thickness:.2em}
+h1{font-size:2.4rem;line-height:1.1;margin:1.5rem 0 .75rem;text-wrap:balance}
+h2{font-size:1.6rem;line-height:1.2;margin:2.25rem 0 .75rem}
+h3{font-size:1.3rem;line-height:1.3;margin:1.5rem 0 .5rem}
+p,li{max-width:44rem}
+main{overflow-wrap:anywhere}
+.lede{font-size:1.25rem;color:var(--muted)}
+.display{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;margin-top:1rem}
+.display .group{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button,select{font:inherit;font-size:1.125rem;color:var(--ink);background:var(--bg);
+  border:.15rem solid var(--line);border-radius:.4rem;min-height:2.9rem;max-width:100%}
+button{padding:.45rem 1rem;cursor:pointer;font-weight:700}
+button:disabled{opacity:.6;cursor:not-allowed}
+select{padding:.35rem .6rem}
+label{font-weight:700}
+.projects{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem}
+.card{background:var(--card);border:.15rem solid var(--line);border-radius:.6rem;padding:1.1rem 1.25rem}
+.card h2{margin-top:0}
+.card .what{margin:.25rem 0 .75rem}
+.links{display:flex;flex-wrap:wrap;gap:.75rem;margin:.75rem 0 0;padding:0;list-style:none}
+.links li{max-width:100%}
+.button{display:inline-flex;align-items:center;min-height:2.9rem;padding:.45rem 1rem;border-radius:.4rem;
+  font-weight:700;text-decoration:none;border:.15rem solid var(--accent);max-width:100%}
+.button.primary{background:var(--accent);color:var(--accent-ink)}
+.button:hover{text-decoration:underline}
+.tags{margin:.5rem 0 0;color:var(--muted)}
+ol.steps>li,ul.points>li{margin-bottom:.5rem}
+kbd{font-family:inherit;font-weight:700;border:.1rem solid var(--line);border-radius:.25rem;padding:0 .3rem}
+code{font-size:.95em;overflow-wrap:anywhere}
+.note{border-left:.4rem solid var(--accent);background:var(--card);padding:.75rem 1rem;margin:1rem 0}
+footer{border-top:.15rem solid var(--line);margin-top:3rem;padding:1.5rem 0 3rem;color:var(--muted)}
+@media (max-width:40rem){ h1{font-size:2rem} }
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
