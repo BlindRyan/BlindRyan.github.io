@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamulus with alert volume controls | BlindRyan</title>
+<meta name="description" content="A version of Jamulus with accessible volume sliders for the chat message sound and the new user sound.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="jamulus.html" aria-current="page">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="pagehead"><img class="icon" src="images/jamulus.svg" alt="A chat bubble and a person with a plus sign above two volume sliders, for setting how loud Jamulus alert sounds are" width="112" height="112"><h1>Jamulus with alert volume controls</h1></div>
+<p class="lede">Jamulus plays a sound when a chat message arrives and when someone joins the server, but normally
+you can only turn both on or off together. This version lets you set how loud each one is, so the alerts don't drown out
+the music, or so you can keep one and silence the other.</p>
+
+<h2>What changed</h2>
+<p>In Settings, right after the <strong>Audio Alerts</strong> check box, <kbd>Tab</kbd> reaches two new sliders:</p>
+<ul class="points">
+  <li><strong>Chat Alert Volume:</strong> how loud the new chat message sound is.</li>
+  <li><strong>New User Alert Volume:</strong> how loud the sound is when someone joins the server.</li>
+</ul>
+<p>Each goes from 0 to 100% and starts at 100%, so nothing changes until you adjust it. The arrow keys move it 5% at a time,
+<kbd>Page Up</kbd> and <kbd>Page Down</kbd> move it further, and <kbd>Home</kbd> and <kbd>End</kbd> jump to 0 or 100%.
+About half a second after you stop adjusting, the sound plays once at the new level so you can hear it.
+0% silences just that one sound. Your levels are remembered after you close Jamulus.</p>
+<p>Both sliders have names and descriptions that JAWS and NVDA read. The Audio Alerts check box still has to be
+checked for the sounds to play during a session.</p>
+
+<h2>How to get it</h2>
+<p>GitHub builds this version automatically for Windows, Mac, Linux and Android.</p>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/jamulus/actions/runs/44954416069">Download a build</a></li>
+  <li><a class="button" href="https://github.com/BlindRyan/jamulus/tree/autobuild/alert-volume-sliders">The code changes</a></li>
+</ul>
+<div class="note"><p>To download: sign in to GitHub, open <strong>Download a build</strong>, and under <strong>Artifacts</strong>
+near the bottom choose the file for your system. For Windows, that's the one ending in <strong>_win.exe</strong>
+(not <strong>win_jack</strong>, which is only for JACK users). GitHub delivers it as a zip: unzip it and run the installer.
+Windows and Mac may warn that it's from an unknown developer.</p></div>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p><strong>Contact:</strong> questions, ideas or problems with any of these tools?
+    <a href="mailto:ryan.fleury@gmail.com?subject=About%20your%20accessible%20tools">Send me an email</a>
+    at ryan.fleury@gmail.com.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
