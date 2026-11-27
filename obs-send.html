@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBS Send for Ableton Live | BlindRyan</title>
+<meta name="description" content="OBS Send for Ableton Live: stream your Ableton Live mix through OBS Studio, accessible with JAWS and NVDA.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="obs-send.html" aria-current="page">OBS Send for Ableton</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="pagehead"><img class="icon" src="images/obs-send.svg" alt="A mixer fader sending yellow sound waves to a live-stream screen with a red recording light, for getting music from Ableton into OBS" width="112" height="112"><h1>OBS Send for Ableton Live</h1></div>
+<p class="lede">Get your Ableton Live 12 mix into OBS Studio so you can stream it, the way ReaRoute does for REAPER.
+Ableton keeps using your normal audio interface. No virtual cable or extra driver is needed.</p>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/OBS-Send-for-Ableton/raw/main/downloads/OBS-Send-for-Ableton.zip">Download OBS Send 1.0.0 (zip, 0.2 MB)</a></li>
+  <li><a class="button" href="https://github.com/BlindRyan/OBS-Send-for-Ableton#readme">Full guide and source code</a></li>
+</ul>
+
+<h2>How it works</h2>
+<ul class="points">
+  <li><strong>OBS Send</strong> is an effect you put on Ableton's Master track. Ableton hears the audio exactly as before,
+  and a copy goes to OBS.</li>
+  <li><strong>Ableton Live (OBS Send)</strong> is a new audio source you add in OBS. It picks up that copy, and you stream as usual.</li>
+  <li>Neither has a custom screen. OBS Send's three settings (Send to OBS, OBS Slot and OBS Level) appear in Ableton's own
+  device panel, which works with JAWS and NVDA, and the OBS source has one setting.</li>
+  <li>Want separate volume controls in OBS, for example voice and guitar? Put more copies of OBS Send on those tracks,
+  each with its own slot from 1 to 8.</li>
+</ul>
+
+<h2>Install it</h2>
+<ol class="steps">
+  <li>Close Ableton Live and OBS Studio.</li>
+  <li>Download and extract <strong>OBS-Send-for-Ableton.zip</strong>, then run <strong>install.bat</strong>.
+  Answer Yes to the administrator prompt. The window reads out each step.</li>
+  <li>If Windows says "Windows protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+</ol>
+
+<h2>Set it up</h2>
+<ol class="steps">
+  <li>In Ableton, open Settings (<kbd>Ctrl</kbd>+<kbd>,</kbd>), go to Plug-ins, and turn on
+  <strong>Use VST3 Plug-in System Folders</strong> (or activate Rescan).</li>
+  <li>Select the Master track, search the Browser (<kbd>Ctrl</kbd>+<kbd>F</kbd>) for <strong>OBS Send</strong> and press
+  <kbd>Enter</kbd>. Put it last on the Master track and leave its settings as they are.</li>
+  <li>In OBS, go to the Sources list, open the context menu (<kbd>Shift</kbd>+<kbd>F10</kbd>), choose Add, then
+  <strong>Ableton Live (OBS Send)</strong>. Name it and press <kbd>Enter</kbd> twice.</li>
+  <li>Leave Audio Monitoring for the new source set to <strong>Monitor Off</strong>, so you don't hear an echo.</li>
+</ol>
+<p>Do a short local recording in OBS to check everything before you go live.
+The <a href="https://github.com/BlindRyan/OBS-Send-for-Ableton#readme">full guide</a> covers troubleshooting, multiple slots and uninstalling.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p><strong>Contact:</strong> questions, ideas or problems with any of these tools?
+    <a href="mailto:ryan.fleury@gmail.com?subject=About%20your%20accessible%20tools">Send me an email</a>
+    at ryan.fleury@gmail.com.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
