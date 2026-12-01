@@ -1,0 +1,63 @@
+#include <windows.h>
+#include <commctrl.h>
+#include "ids.h"
+
+1 RT_MANIFEST "mixer.manifest"
+
+
+IDD_MAIN DIALOGEX 0, 0, 330, 336
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "PS22 Accessible Mixer"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+    LTEXT           "Device:", -1, 8, 8, 60, 10
+    EDITTEXT        IDC_DEVICE, 70, 6, 196, 12, ES_READONLY | ES_AUTOHSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Refresh", IDC_REFRESH, 272, 5, 50, 14, WS_TABSTOP
+
+    GROUPBOX        "Routing", -1, 6, 24, 318, 132
+    LTEXT           "&Send to:", -1, 14, 38, 50, 10
+    COMBOBOX        IDC_DEST, 70, 36, 246, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Sources heard on this output:", -1, 14, 54, 200, 10
+    AUTOCHECKBOX    "Source 1", IDC_SRC0, 20, 66, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Source 2", IDC_SRC1, 20, 78, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Source 3", IDC_SRC2, 20, 90, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Source 4", IDC_SRC3, 20, 102, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Source 5", IDC_SRC4, 20, 114, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Source 6", IDC_SRC5, 20, 126, 290, 10, WS_TABSTOP
+    LTEXT           "&Volume of this output:", -1, 14, 138, 80, 10
+    CONTROL         "", IDC_VOL, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 96, 136, 150, 14
+    AUTOCHECKBOX    "&Mute this output", IDC_MUTE, 252, 138, 70, 10, WS_TABSTOP
+
+    AUTOCHECKBOX    "Route &headphones to phone (OTG)", IDC_PHONE, 14, 162, 300, 10, WS_TABSTOP
+
+    GROUPBOX        "Routing presets", -1, 6, 176, 318, 50
+    LTEXT           "&Preset:", -1, 14, 190, 50, 10
+    COMBOBOX        IDC_PRESET, 70, 188, 246, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Load preset", IDC_LOAD, 14, 206, 70, 14, WS_TABSTOP
+    PUSHBUTTON      "Save as &new preset...", IDC_SAVE, 88, 206, 84, 14, WS_TABSTOP
+    PUSHBUTTON      "&Delete preset", IDC_DELETE, 176, 206, 62, 14, WS_TABSTOP
+    PUSHBUTTON      "Maono de&faults", IDC_DEFAULTS, 242, 206, 74, 14, WS_TABSTOP
+
+    GROUPBOX        "Audio settings", -1, 6, 232, 318, 80
+    LTEXT           "Sample ra&te:", -1, 14, 246, 60, 10
+    COMBOBOX        IDC_RATE, 80, 244, 90, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "ASIO &buffer size:", -1, 14, 262, 64, 10
+    COMBOBOX        IDC_BUF, 80, 260, 90, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX    "Saf&e mode", IDC_SAFE, 180, 262, 70, 10, WS_TABSTOP
+    PUSHBUTTON      "&Apply audio settings", IDC_APPLY, 180, 243, 90, 14, WS_TABSTOP
+    LTEXT           "Latenc&y:", -1, 14, 280, 60, 10
+    EDITTEXT        IDC_LATENCY, 80, 278, 236, 12, ES_READONLY | ES_AUTOHSCROLL | WS_TABSTOP
+
+    PUSHBUTTON      "&Close", IDCANCEL, 266, 316, 58, 14, WS_TABSTOP
+END
+
+IDD_NAME DIALOGEX 0, 0, 220, 64
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Save routing preset"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+    LTEXT           "Preset &name (up to 20 characters):", -1, 8, 8, 200, 10
+    EDITTEXT        IDC_NAME, 8, 20, 204, 12, ES_AUTOHSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "Save", IDOK, 104, 42, 50, 14, WS_TABSTOP
+    PUSHBUTTON      "Cancel", IDCANCEL, 162, 42, 50, 14, WS_TABSTOP
+END

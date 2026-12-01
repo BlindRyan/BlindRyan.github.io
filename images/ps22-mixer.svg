@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="24" fill="#1f5f5b"/>
+  <!-- the audio interface: a box with two knobs and a headphone socket -->
+  <rect x="14" y="20" width="92" height="34" rx="7" fill="#ffffff"/>
+  <circle cx="34" cy="37" r="10" fill="#1f5f5b"/>
+  <rect x="33" y="28" width="2" height="8" rx="1" fill="#ffffff"/>
+  <circle cx="60" cy="37" r="10" fill="#1f5f5b"/>
+  <rect x="64" y="30" width="2" height="8" rx="1" fill="#ffffff" transform="rotate(40 65 34)"/>
+  <circle cx="88" cy="37" r="6" fill="#1f5f5b"/>
+  <circle cx="88" cy="37" r="2.5" fill="#ffffff"/>
+  <!-- the routing grid: checked and empty boxes -->
+  <g stroke="#ffffff" stroke-width="3" fill="none">
+    <rect x="22" y="66" width="18" height="18" rx="3"/>
+    <rect x="51" y="66" width="18" height="18" rx="3"/>
+    <rect x="80" y="66" width="18" height="18" rx="3"/>
+    <rect x="22" y="92" width="18" height="18" rx="3"/>
+    <rect x="51" y="92" width="18" height="18" rx="3"/>
+    <rect x="80" y="92" width="18" height="18" rx="3"/>
+  </g>
+  <g stroke="#ffd23f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 75 l4 4 l7 -9"/>
+    <path d="M84 75 l4 4 l7 -9"/>
+    <path d="M55 101 l4 4 l7 -9"/>
+  </g>
+</svg>

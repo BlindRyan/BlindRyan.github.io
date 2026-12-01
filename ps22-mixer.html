@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS22 Accessible Mixer | BlindRyan</title>
+<meta name="description" content="PS22 Accessible Mixer: control the Maono PS22 Lite's routing, volumes and audio settings with JAWS, NVDA or Narrator.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="ps22-mixer.html" aria-current="page">PS22 Accessible Mixer</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="pagehead"><img class="icon" src="images/ps22-mixer.svg" alt="An audio interface with two knobs above a grid of checkboxes, three of them checked in yellow, for choosing which sounds go where" width="112" height="112"><h1>PS22 Accessible Mixer</h1></div>
+<p class="lede">Control your Maono PS22 Lite with JAWS, NVDA or Narrator: which sounds go to your headphones and to your
+computer, the volume of each output, routing presets, sample rate, ASIO buffer size and safe mode.
+Maono Pro Studio can't be read by a screen reader. This program does the same job with standard Windows controls.</p>
+<ul class="links">
+  <li><a class="button primary" href="downloads/PS22-Accessible-Mixer.zip">Download PS22 Accessible Mixer 1.0.0 (zip, 0.1 MB)</a></li>
+  <li><a class="button" href="https://github.com/BlindRyan/blindryan.github.io/tree/main/ps22-mixer#readme">Full guide and source code</a></li>
+</ul>
+<p>Made for and tested with the PS22 Lite. It's written to work with the PS22 and PS22 Live too, but those haven't been tested yet.
+This program isn't made by or connected with Maono.</p>
+
+<h2>Before you start</h2>
+<ol class="steps">
+  <li>Install Maono Pro Studio from Maono's website if you haven't already. This program uses its driver.</li>
+  <li>Close Maono Pro Studio, including its icon in the system tray. When it starts again, it puts back its own saved routing.</li>
+  <li>Plug in the PS22, then extract <strong>PS22-Accessible-Mixer.zip</strong> and run <strong>PS22 Accessible Mixer.exe</strong>.
+  Nothing needs installing.</li>
+  <li>If Windows says "Windows protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+</ol>
+
+<h2>Routing: which sounds go where</h2>
+<ol class="steps">
+  <li><strong>Send to:</strong> choose an output with the arrow keys: your headphones, or one of the recording devices
+  your computer sees (Maono MIC In 1/2, VC In 1/2, VC In 3/4 and Loopback 1/2).</li>
+  <li><strong>Sources heard on this output:</strong> one checkbox for each source: your microphones, and the playback devices
+  Windows shows for the PS22 (Maono HP Out 1/2, VC Out 1/2, VC Out 3/4 and Loopback 1/2). Checked means that source goes to the output you chose.</li>
+  <li><strong>Volume of this output</strong> goes from 0 to 100. Arrow keys move by 1, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> by 10.
+  <strong>Mute this output</strong> silences it, and unmuting goes back to the same volume.</li>
+</ol>
+<ul class="points">
+  <li><strong>Hear yourself in your headphones:</strong> in Send to, choose Headphones, then check Microphones.</li>
+  <li><strong>Send music into OBS along with your voice:</strong> play the music to Maono VC Out 1/2 in Windows. In Send to,
+  choose Computer recording from Maono MIC In 1/2, then check Computer sound played to Maono VC Out 1/2.</li>
+</ul>
+
+<h2>Presets and audio settings</h2>
+<ul class="points">
+  <li><strong>Routing presets:</strong> save the current routing and volumes under a name, load them again, or delete them.
+  <strong>Maono defaults</strong> puts everything back the way Maono sets it up.</li>
+  <li><strong>Audio settings:</strong> choose the sample rate, ASIO buffer size and safe mode, then press <strong>Apply audio settings</strong>.
+  The latency box shows the input and output latency. Close any audio program using the PS22 before changing the sample rate.</li>
+  <li><kbd>Alt</kbd> plus the underlined letter jumps to a control, for example <kbd>Alt</kbd>+<kbd>S</kbd> for Send to.
+  <kbd>Escape</kbd> closes the program.</li>
+</ul>
+
+<h2>If something goes wrong</h2>
+<ul class="points">
+  <li><strong>"No Maono interface found":</strong> plug the PS22 in, wait a few seconds, then press Refresh.</li>
+  <li><strong>A change is refused with "invalid device state":</strong> unplug the PS22, plug it back in, and press Refresh.</li>
+  <li><strong>The routing changes back by itself:</strong> Maono Pro Studio is probably running. Close it, including its tray icon.</li>
+</ul>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p><strong>Contact:</strong> questions, ideas or problems with any of these tools?
+    <a href="mailto:ryan.fleury@gmail.com?subject=About%20your%20accessible%20tools">Send me an email</a>
+    at ryan.fleury@gmail.com.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
