@@ -18,7 +18,7 @@
   <div class="wrap">
     <div class="site">BlindRyan</div>
     <nav aria-label="Site">
-      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html" aria-current="page">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html" aria-current="page">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="sonobus-rp.html">SonoBus RP accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
     </nav>
     <div class="display" role="group" aria-label="Display settings">
       <div class="group">
@@ -43,11 +43,6 @@
 <main id="main" class="wrap" tabindex="-1">
 <div class="pagehead"><img class="icon" src="images/public-domain-finder.svg" alt="A library catalogue card under a yellow magnifying glass" width="112" height="112"><h1>Public Domain Finder</h1></div>
 <p class="lede">Search free, public domain audio, books, images and video from seven archives at once.</p>
-<h2>Open it</h2>
-<ul class="links">
-  <li><a class="button primary" href="https://blindryan.github.io/Public-Domain-Search/">Open Public Domain Finder</a></li>
-</ul>
-
 <h2>What it does</h2>
 <ul class="points">
   <li>Searches the Internet Archive (including LibriVox audiobooks and old films), Project Gutenberg,
@@ -57,6 +52,38 @@
   <li>Speaks its progress while searching, with an optional ticking sound and a chime when results are ready.</li>
 </ul>
 
+<h2>How to use it</h2>
+<ol class="steps">
+  <li>Open Public Domain Finder (links in the <a href="#get-it">Get it</a> section below) and move to the
+  <strong>Search for</strong> box: press <kbd>Tab</kbd>, or <kbd>E</kbd> in JAWS or NVDA to jump to it.</li>
+  <li>Type what you're looking for, for example <em>jazz</em>, <em>Mark Twain</em>, <em>moon landing</em> or <em>old radio</em>,
+  and press <kbd>Enter</kbd>.</li>
+  <li>While it searches, it tells you how many archives are done, for example "Searching: 3 of 7 archives done". Turn on <strong>Sounds while searching</strong>
+  for a soft tick as it works and a chime when the results are ready.</li>
+  <li>When the search finishes you hear a summary, such as "Found 40 results: 12 audio and music, 28 books and texts",
+  and you're taken to the <strong>Results</strong> heading.</li>
+  <li>Press <kbd>H</kbd> (in JAWS or NVDA) to move from one result to the next. Each result's heading is its title,
+  and is also a link to its page on the archive. Under it are the type, who made it, the date, the archive and its rights.</li>
+  <li>Under each result are its buttons: <strong>Play audio</strong> or <strong>Play video</strong> plays it right on
+  the page, <strong>Read the book</strong> opens a book to read, and <strong>Copy link</strong> copies its address.</li>
+  <li>At the end of the list, <strong>Load more results</strong> gets the next batch.</li>
+</ol>
+
+<h3>Narrowing a search</h3>
+<ul class="points">
+  <li><strong>Kinds of media:</strong> checkboxes under the search box for audio and music, books and texts, images,
+  and video and film. Uncheck the ones you don't want before searching.</li>
+  <li><strong>Archives to search:</strong> a collapsed section after the kinds of media. Press <kbd>Enter</kbd> on it to
+  choose which archives to search.</li>
+  <li><strong>Show:</strong> after a search, buttons above the results show one kind at a time, such as
+  <em>Audio and music (24)</em>, or <em>All</em>.</li>
+  <li><strong>Sort by:</strong> best match, title A to Z, oldest first or newest first.</li>
+  <li>To share a search, copy the address from your browser, for example
+  <code>https://blindryan.github.io/Public-Domain-Search/?q=jazz</code>.</li>
+</ul>
+<p>Each result shows what its archive says about its rights. Most of these works are public domain in the United States,
+but rules differ between countries, so check before you publish or sell something.</p>
+
 <h2>Accessibility</h2>
 <ul class="points">
   <li>Every result is a heading: press <kbd>H</kbd> in JAWS or NVDA to move from one to the next.</li>
@@ -64,7 +91,7 @@
   <li>Text size up to 250%, and light, dark or yellow-on-black colours. One column at any zoom.</li>
 </ul>
 
-<h2>Get it</h2>
+<h2 id="get-it">Get it</h2>
 <h3>On the web</h3>
 <p>Nothing to install: <a href="https://blindryan.github.io/Public-Domain-Search/">open Public Domain Finder</a> in any browser.</p>
 <h3>Windows program</h3>

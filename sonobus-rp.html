@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SonoBus RP accessibility | BlindRyan</title>
+<meta name="description" content="An accessible version of SonoBus RP for Windows: every control named, the Connect window and stages list read by JAWS and NVDA, and chat shortcuts.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="sonobus-rp.html" aria-current="page">SonoBus RP accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="pagehead"><img class="icon" src="images/sonobus-rp.svg" alt="Headphones on a stage under a yellow spotlight, above a list, for joining stages to play music together" width="112" height="112"><h1>SonoBus RP accessibility</h1></div>
+<p class="lede">SonoBus RP, from Random Planet, is a version of SonoBus for playing music together online on public
+and private stages. Many of its controls had no names, and parts of it could only be used with the JAWS touch cursor.
+This accessible version works with the keyboard and JAWS, NVDA or Narrator.</p>
+<p>It's based on SonoBus RP 1.4.1 for Windows (Random Planet's Windows version is a beta), and was tested with JAWS on Windows 11.
+The changes have been offered to Random Planet, so they can become part of the regular SonoBus RP.</p>
+
+<h2>What changed</h2>
+<h3>Names and the keyboard</h3>
+<ul class="points">
+  <li>Every field, button, knob and choice has a name, for example "Your name", "Instrument", "Send Channels, Send Mono"
+  and "Monitor, -INF dB". The screen reader reads only the control you move to, without repeating
+  words like "Connect" before each one.</li>
+  <li>Settings and the update window can be used with <kbd>Tab</kbd>, with no touch cursor. <kbd>Escape</kbd> closes the update window.</li>
+  <li>Choice buttons such as <strong>Send Channels</strong> (mono or stereo) open with <kbd>Space</kbd>, <kbd>F4</kbd> or
+  <kbd>Alt</kbd>+<kbd>Down Arrow</kbd>, and the arrow keys change the choice.</li>
+</ul>
+<h3>Connect window and stages</h3>
+<ul class="points">
+  <li>Three tabs: Public stages, Recent stages and Private stage. <kbd>Ctrl</kbd>+<kbd>Tab</kbd> and
+  <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> switch between them, and the screen reader says which tab opened.</li>
+  <li>Tab reaches the Stages list. As you arrow through it, each stage is read: its name, how many are playing,
+  ping, place, genre, description and who's playing. <kbd>Enter</kbd> joins the stage.</li>
+  <li>The Recent stages list can be reached with Tab too, and <kbd>Enter</kbd> on a field connects.</li>
+</ul>
+<h3>Chat</h3>
+<ul class="points">
+  <li><kbd>Ctrl</kbd>+<kbd>Y</kbd> opens chat and moves to the messages. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>
+  moves to the box for typing a message, and <kbd>Tab</kbd> from there reaches the <strong>Send Message</strong> button.</li>
+  <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> hides chat.</li>
+  <li>New messages are spoken automatically. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> turns that on or off.</li>
+  <li><kbd>Alt</kbd>+<kbd>1</kbd> reads the newest message, and <kbd>Alt</kbd>+<kbd>2</kbd> to <kbd>Alt</kbd>+<kbd>9</kbd> read older ones.</li>
+</ul>
+<h3>Updates</h3>
+<ul class="points">
+  <li>When a new accessible version is ready, SonoBus RP offers it. Choose <strong>Download</strong>, then unzip the new
+  version in place of the old one. It never offers the regular SonoBus RP, which would replace it with one that isn't accessible.</li>
+  <li>New versions from Random Planet are checked for every day, and the accessibility changes are added to them automatically.</li>
+</ul>
+
+<h2>Before you start</h2>
+<ol class="steps">
+  <li>You need Windows 10 or 11, 64-bit.</li>
+  <li>Download the zip from the Download section below, and unzip it to a folder of your choice, for example in Documents.</li>
+  <li>Run <strong>SonoBus RP.exe</strong> from that folder. Nothing needs installing.</li>
+  <li>If Windows says "Windows protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong>.
+  The program isn't code-signed.</li>
+</ol>
+
+<h2>Download</h2>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases/latest/download/SonoBus-RP-Accessible-Windows.zip">Download for Windows (zip, 33 MB)</a></li>
+  <li><a class="button" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases">All versions and what's new</a></li>
+</ul>
+<p>Other links: <a href="https://github.com/BlindRyan/SonoBus-RP-accessible/tree/accessibility">the code</a> and
+<a href="https://github.com/RandomPlanet-com/SonoBus-RP/pull/5">the changes offered to Random Planet</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p><strong>Contact:</strong> questions, ideas or problems with any of these tools?
+    <a href="mailto:ryan.fleury@gmail.com?subject=About%20your%20accessible%20tools">Send me an email</a>
+    at ryan.fleury@gmail.com.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
