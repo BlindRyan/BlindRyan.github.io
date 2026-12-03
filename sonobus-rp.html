@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SonoBus RP accessibility | BlindRyan</title>
-<meta name="description" content="An accessible version of SonoBus RP for Windows: every control named, the Connect window and stages list read by JAWS and NVDA, and chat shortcuts.">
+<meta name="description" content="Accessible versions of SonoBus RP and SonoBus RP Hub for Windows: every control named, the Connect window and stages list read by JAWS and NVDA, and chat shortcuts.">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,8 +103,38 @@ The changes have been offered to Random Planet, so they can become part of the r
   <li><a class="button primary" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases/latest/download/SonoBus-RP-Accessible-Windows.zip">Download for Windows (zip, 33 MB)</a></li>
   <li><a class="button" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases">All versions and what's new</a></li>
 </ul>
+<h2>SonoBus RP Hub (for hosting your own stage)</h2>
+<p>SonoBus RP Hub is the server you run to host your own stages. This accessible version works with the keyboard and
+JAWS, NVDA or Narrator, the same way. Players can use either SonoBus RP; only the person hosting needs the Hub.</p>
+<h3>What changed</h3>
+<ul class="points">
+  <li>Every field, choice and button has a name, including every setting in the <strong>Settings</strong> tab. A setting
+  with a problem says so, for example "City, needed".</li>
+  <li>The parts that were only drawn on screen are lists you read with the arrow keys: <strong>Hub status</strong>
+  (uptime, players, audio, ports), <strong>Players</strong>, <strong>Recent stages</strong> and <strong>Previous players</strong>.
+  Each player is read in full, for example "Ann, guitar, Vancouver, sending, to hub 12 ms, from hub 14 ms".</li>
+  <li><kbd>Enter</kbd> or <kbd>Shift</kbd>+<kbd>F10</kbd> on a row offers what a mouse click would do: remove a player,
+  allow them back, select a recent stage, copy its link. <kbd>Ctrl</kbd>+<kbd>C</kbd> copies a row.</li>
+  <li><kbd>Tab</kbd> reaches the tabs, and <kbd>Ctrl</kbd>+<kbd>Tab</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd>
+  change tab and say which. <kbd>Space</kbd> presses buttons, also in dialogs.</li>
+  <li>Your screen reader speaks the red "players cannot join" warning when it appears, an available update, and the result of saving settings.</li>
+  <li>When a new accessible Hub is ready, the Hub shows <strong>Update available</strong> with an <strong>Install and restart</strong> button.
+  It never offers the regular Hub, which would replace it with one that isn't accessible.</li>
+</ul>
+<h3>Install it</h3>
+<ol class="steps">
+  <li>If you already run SonoBus RP Hub, quit it first. Your stages and settings are kept in their own folder, so they carry over.</li>
+  <li>Download the Hub zip below and unzip it to a folder of your choice, for example in Documents.</li>
+  <li>Run <strong>sonobus-rp-hub.exe</strong> from that folder. If Windows says "Windows protected your PC", choose
+  <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+</ol>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases/latest/download/SonoBus-RP-Hub-Accessible-Windows.zip">Download the Hub for Windows (zip, 3 MB)</a></li>
+</ul>
+
+<h2>More</h2>
 <p>Other links: <a href="https://github.com/BlindRyan/SonoBus-RP-accessible/tree/accessibility">the code</a> and
-<a href="https://github.com/RandomPlanet-com/SonoBus-RP/pull/5">the changes offered to Random Planet</a>.</p>
+<a href="https://github.com/RandomPlanet-com/SonoBus-RP/pull/7">the changes offered to Random Planet</a>.</p>
 
 </main>
 <footer>
