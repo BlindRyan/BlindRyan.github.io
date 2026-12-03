@@ -5,6 +5,8 @@ The website for BlindRyan's free, accessible tools: https://blindryan.github.io
 - **Public Domain Finder**: search free public domain media from several archives at once
 - **SonoBus accessibility improvements**: SonoBus (Mendeni Edition) working with JAWS and NVDA
 - **Level Guide for REAPER**: hear your recording level through your screen reader
+- **Accessible Guitar and Bass Tuner for REAPER**: a tuner that speaks which string you played,
+  how many cents flat or sharp it is, and when it's in tune.
 
 Every page has a skip link, headings for each section, keyboard-only controls, text size up to
 250%, light, dark and yellow-on-black colours (shared with Public Domain Finder), and reflows

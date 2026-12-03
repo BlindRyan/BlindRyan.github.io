@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessible Guitar and Bass Tuner for REAPER | BlindRyan</title>
+<meta name="description" content="A guitar and bass tuner for REAPER that speaks through JAWS, NVDA or VoiceOver: which string, how many cents flat or sharp, and when it's in tune.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="sonobus-rp.html">SonoBus RP accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="guitar-tuner.html" aria-current="page">Guitar and Bass Tuner</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="pagehead"><img class="icon" src="images/guitar-tuner.svg" alt="A guitar headstock with a tuning peg, beside a speech bubble with a check mark" width="112" height="112"><h1>Accessible Guitar and Bass Tuner for REAPER</h1></div>
+<p class="lede">Tune your guitar or bass with your screen reader. Play one open string and hear
+"Low E, 12 flat", then short updates like "8 flat" or "3 sharp" as you turn the peg, then "In tune".</p>
+<p><strong>Controlled by one shortcut key:</strong> press your tuner shortcut to turn spoken tuning on
+(you'll hear "Tuner speech on"), and press it again to turn it off. You choose the shortcut when you install it,
+for example <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>. If you'd rather not hear speech while you play,
+it can use beeps and a tone instead.</p>
+<h2>How it works</h2>
+<p>Add the tuner effect to your guitar or bass track and press your shortcut. When you start a string, it says which
+string it heard and how far off it is. As you turn the peg it gives short updates about once a second, and it says
+"In tune" when the string reaches pitch. String names follow your tuning, so in Open D you hear "Low D", and in
+Half step down you hear "A flat". It works with tuning pegs, and with recessed tuners you turn with a wrench.</p>
+<h2>Download</h2>
+<p>You need <a href="https://www.reaper.fm/">REAPER</a> and <a href="https://osara.reaperaccessibility.com/">OSARA</a>,
+the REAPER accessibility extension, on Windows or Mac.</p>
+<ul class="links">
+  <li><a class="button primary" href="downloads/Accessible-Guitar-and-Bass-Tuner.zip">Download the tuner (zip, 10 KB)</a></li>
+</ul>
+<h2>Install it (once)</h2>
+<ol class="steps">
+  <li>Download and unzip <strong>Accessible-Guitar-and-Bass-Tuner.zip</strong>.</li>
+  <li>In REAPER, open the <strong>Options</strong> menu and choose <strong>Show REAPER resource path in explorer/finder</strong>.</li>
+  <li>Copy <strong>Accessible Guitar and Bass Tuner.jsfx</strong> into the <strong>Effects</strong> folder there, and
+  <strong>Accessible Tuner Speech.lua</strong> into the <strong>Scripts</strong> folder.</li>
+  <li>Restart REAPER.</li>
+  <li>Open the action list (press <kbd>?</kbd>), choose <strong>New action</strong>, then <strong>Load ReaScript...</strong>,
+  and choose <strong>Accessible Tuner Speech.lua</strong>.</li>
+  <li>With <strong>Script: Accessible Tuner Speech.lua</strong> selected, choose <strong>Add...</strong>, press the shortcut you want,
+  for example <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>, and confirm. If REAPER says the key is already used, choose another.</li>
+</ol>
+<h2>Use it</h2>
+<ol class="steps">
+  <li>Add <strong>Accessible Guitar and Bass Tuner</strong> to your instrument's track (press <kbd>F</kbd> on the track and search for it).</li>
+  <li>Arm the track and turn record monitoring on. The tuner only hears your instrument while monitoring is on, and it tells you if that's missing.</li>
+  <li>Choose your tuning in its settings (below).</li>
+  <li>Press your shortcut. You'll hear "Tuner speech on".</li>
+  <li>Play one open string at a time, and turn its peg until you hear "In tune".</li>
+  <li>Press the shortcut again to hear "Tuner speech off". Remove or bypass the tuner when you're done:
+  while it's on the track, your instrument is muted so you only hear the tuner.</li>
+</ol>
+<h2>Settings</h2>
+<p>With the track selected, press <kbd>P</kbd> and choose the tuner to change:</p>
+<ul class="points">
+  <li><strong>Tuning:</strong> guitar in Standard, Drop D, Half step down, Whole step down, Drop C#, Drop C, Drop B,
+  C standard, Open D, Open G, Open E, Open A, Open C or DADGAD; 4-string bass in Standard, Drop D, Half step down or
+  Whole step down; 5-string and 6-string bass.</li>
+  <li><strong>String to tune:</strong> Auto detect, or one string. String 1 is the thinnest.</li>
+  <li><strong>Speak:</strong> On or Off.</li>
+  <li><strong>Sounds:</strong> When speech is off (the default), Always, or Off. A low beep means flat (tune up),
+  a high beep means sharp (tune down), and a steady tone means in tune.</li>
+  <li><strong>Reference A:</strong> 440 Hz, unless you tune to a different A.</li>
+</ul>
+<p>The parameter list also has four readouts, Status, String, Cents and Note heard, which OSARA can read at any time.</p>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p><strong>Contact:</strong> questions, ideas or problems with any of these tools?
+    <a href="mailto:ryan.fleury@gmail.com?subject=About%20your%20accessible%20tools">Send me an email</a>
+    at ryan.fleury@gmail.com.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

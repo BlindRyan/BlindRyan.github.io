@@ -18,7 +18,7 @@
   <div class="wrap">
     <div class="site">BlindRyan</div>
     <nav aria-label="Site">
-      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="sonobus-rp.html" aria-current="page">SonoBus RP accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="sonobus-rp.html" aria-current="page">SonoBus RP accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="guitar-tuner.html">Guitar and Bass Tuner</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
     </nav>
     <div class="display" role="group" aria-label="Display settings">
       <div class="group">
@@ -45,7 +45,7 @@
 <p class="lede">SonoBus RP, from Random Planet, is a version of SonoBus for playing music together online on public
 and private stages. Many of its controls had no names, and parts of it could only be used with the JAWS touch cursor.
 This accessible version works with the keyboard and JAWS, NVDA or Narrator.</p>
-<p>It's based on SonoBus RP 1.4.1 for Windows (Random Planet's Windows version is a beta), and was tested with JAWS on Windows 11.
+<p>It's based on SonoBus RP 1.4.2 for Windows (Random Planet's Windows version is a beta), and was tested with JAWS on Windows 11.
 The changes have been offered to Random Planet, so they can become part of the regular SonoBus RP.</p>
 
 <h2>What changed</h2>
@@ -74,11 +74,19 @@ The changes have been offered to Random Planet, so they can become part of the r
   <li>New messages are spoken automatically. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> turns that on or off.</li>
   <li><kbd>Alt</kbd>+<kbd>1</kbd> reads the newest message, and <kbd>Alt</kbd>+<kbd>2</kbd> to <kbd>Alt</kbd>+<kbd>9</kbd> read older ones.</li>
 </ul>
+<h3>On a stage</h3>
+<ul class="points">
+  <li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> speaks your ping and latency, for example
+  "Ping 23 milliseconds. Latency 58 milliseconds. Link: 0 drops in the last minute." Ping is the round trip to the
+  stage's server, the same figure the Stages list reads. Latency is the whole delay you hear, including buffering
+  and your audio interface. It's also in the <strong>Stage</strong> menu as <strong>Speak Ping and Latency</strong>.</li>
+</ul>
 <h3>Updates</h3>
 <ul class="points">
   <li>When a new accessible version is ready, SonoBus RP offers it. Choose <strong>Download</strong>, then unzip the new
   version in place of the old one. It never offers the regular SonoBus RP, which would replace it with one that isn't accessible.</li>
-  <li>New versions from Random Planet are checked for every day, and the accessibility changes are added to them automatically.</li>
+  <li>New versions from Random Planet are checked for every day, and the accessibility changes are added to them automatically.
+  Once a week, any new version is also checked for anything that no longer works with a screen reader, and fixes follow as another update.</li>
 </ul>
 
 <h2>Before you start</h2>
