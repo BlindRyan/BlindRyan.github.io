@@ -103,9 +103,9 @@ The changes have been offered to Random Planet, so they can become part of the r
   <li><a class="button primary" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases/latest/download/SonoBus-RP-Accessible-Windows.zip">Download for Windows (zip, 33 MB)</a></li>
   <li><a class="button" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases">All versions and what's new</a></li>
 </ul>
-<h2>SonoBus RP Hub (for hosting your own stage)</h2>
+<h2 id="hub">SonoBus RP Hub for Windows and Mac (for hosting your own stage)</h2>
 <p>SonoBus RP Hub is the server you run to host your own stages. This accessible version works with the keyboard and
-JAWS, NVDA or Narrator, the same way. Players can use either SonoBus RP; only the person hosting needs the Hub.</p>
+JAWS, NVDA or Narrator on Windows, and with VoiceOver on a Mac. Players can use either SonoBus RP; only the person hosting needs the Hub.</p>
 <h3>What changed</h3>
 <ul class="points">
   <li>Every field, choice and button has a name, including every setting in the <strong>Settings</strong> tab. A setting
@@ -114,14 +114,14 @@ JAWS, NVDA or Narrator, the same way. Players can use either SonoBus RP; only th
   (uptime, players, audio, ports), <strong>Players</strong>, <strong>Recent stages</strong> and <strong>Previous players</strong>.
   Each player is read in full, for example "Ann, guitar, Vancouver, sending, to hub 12 ms, from hub 14 ms".</li>
   <li><kbd>Enter</kbd> or <kbd>Shift</kbd>+<kbd>F10</kbd> on a row offers what a mouse click would do: remove a player,
-  allow them back, select a recent stage, copy its link. <kbd>Ctrl</kbd>+<kbd>C</kbd> copies a row.</li>
+  allow them back, select a recent stage, copy its link. <kbd>Ctrl</kbd>+<kbd>C</kbd> copies a row (<kbd>Cmd</kbd>+<kbd>C</kbd> on a Mac).</li>
   <li><kbd>Tab</kbd> reaches the tabs, and <kbd>Ctrl</kbd>+<kbd>Tab</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd>
   change tab and say which. <kbd>Space</kbd> presses buttons, also in dialogs.</li>
   <li>Your screen reader speaks the red "players cannot join" warning when it appears, an available update, and the result of saving settings.</li>
   <li>When a new accessible Hub is ready, the Hub shows <strong>Update available</strong> with an <strong>Install and restart</strong> button.
   It never offers the regular Hub, which would replace it with one that isn't accessible.</li>
 </ul>
-<h3>Install it</h3>
+<h3>Install it on Windows</h3>
 <ol class="steps">
   <li>If you already run SonoBus RP Hub, quit it first. Your stages and settings are kept in their own folder, so they carry over.</li>
   <li>Download the Hub zip below and unzip it to a folder of your choice, for example in Documents.</li>
@@ -131,6 +131,29 @@ JAWS, NVDA or Narrator, the same way. Players can use either SonoBus RP; only th
 <ul class="links">
   <li><a class="button primary" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases/latest/download/SonoBus-RP-Hub-Accessible-Windows.zip">Download the Hub for Windows (zip, 3 MB)</a></li>
 </ul>
+<h3>Install it on a Mac</h3>
+<p class="note"><strong>Tested so far on a 2013 Intel MacBook Pro with VoiceOver.</strong> It is built for both Intel Macs and
+newer Apple silicon Macs (M1 and later), but hasn't been tested on an Apple silicon Mac yet. If you try it on one, please
+<a href="mailto:ryan.fleury@gmail.com?subject=SonoBus%20RP%20Hub%20on%20Mac">let me know how it goes</a>.</p>
+<ol class="steps">
+  <li>If you run the regular SonoBus RP Hub on your Mac, quit it first. Your stages and settings carry over.</li>
+  <li>Download the Mac zip below. Safari unzips it for you; if not, select the zip in Finder and press <kbd>Cmd</kbd>+<kbd>Down Arrow</kbd>.</li>
+  <li>Move <strong>SonoBus RP Hub</strong> to Applications: in Downloads (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>L</kbd> in Finder), select it and
+  press <kbd>Cmd</kbd>+<kbd>C</kbd>, go to Applications with <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>, and press
+  <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>V</kbd> to move it there. It needs to be in Applications to update itself.</li>
+  <li>The first time, macOS says it can't check the app, because it isn't registered with Apple. On macOS 11 Big Sur and earlier:
+  select it, press <kbd>VO</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>, choose <strong>Open</strong>, then <strong>Open</strong> again.
+  On newer macOS: choose <strong>Done</strong>, then in System Settings, Privacy &amp; Security, choose <strong>Open Anyway</strong>.</li>
+  <li>If it asks to find devices on your local network, choose <strong>Allow</strong>.</li>
+</ol>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/BlindRyan/SonoBus-RP-accessible/releases/latest/download/SonoBus-RP-Hub-Accessible-Mac.zip">Download the Hub for Mac (zip, 7 MB)</a></li>
+</ul>
+<h3>If players outside your network can't join</h3>
+<p>Your router has to send the Hub's ports to the computer running it: <strong>12999</strong> (TCP and UDP) and
+<strong>13000</strong> (UDP). Turning off the computer's firewall isn't enough. A router can send a port to only one
+computer, so if you host from two computers, give the second Hub other ports in its Settings tab (for example 13010
+and 13011) and forward those to it. <strong>Re-run port check</strong> on the Status tab tells you when it works.</p>
 
 <h2>More</h2>
 <p>Other links: <a href="https://github.com/BlindRyan/SonoBus-RP-accessible/tree/accessibility">the code</a> and
