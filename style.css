@@ -56,7 +56,8 @@ select{padding:.35rem .6rem}
 label{font-weight:700}
 .projects{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem}
 .card{background:var(--card);border:.15rem solid var(--line);border-radius:.6rem;padding:1.1rem 1.25rem}
-.card h2{margin-top:0}
+.card h2,.card h3{margin-top:0}
+.card h3{font-size:1.45rem;line-height:1.2;margin-bottom:.5rem}
 .card .what{margin:.25rem 0 .75rem}
 .links{display:flex;flex-wrap:wrap;gap:.75rem;margin:.75rem 0 0;padding:0;list-style:none}
 .links li{max-width:100%}
