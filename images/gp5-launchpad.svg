@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="24" fill="#7a3b1d"/>
+  <!-- the pedal -->
+  <rect x="16" y="34" width="62" height="66" rx="8" fill="#ffffff"/>
+  <rect x="24" y="42" width="46" height="16" rx="3" fill="#7a3b1d"/>
+  <rect x="28" y="47" width="22" height="6" rx="2" fill="#ffd23f"/>
+  <g fill="#7a3b1d">
+    <circle cx="29" cy="72" r="6"/><circle cx="47" cy="72" r="6"/><circle cx="65" cy="72" r="6"/>
+  </g>
+  <rect x="32" y="84" width="30" height="9" rx="4" fill="#7a3b1d"/>
+  <!-- speech bubble: spoken by the screen reader -->
+  <path d="M74 14 h32 a8 8 0 0 1 8 8 v18 a8 8 0 0 1 -8 8 h-14 l-10 10 v-10 h-8 a8 8 0 0 1 -8 -8 v-18 a8 8 0 0 1 8 -8 z" fill="#ffd23f"/>
+  <g fill="#7a3b1d"><circle cx="80" cy="31" r="3.5"/><circle cx="90" cy="31" r="3.5"/><circle cx="100" cy="31" r="3.5"/></g>
+</svg>

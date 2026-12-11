@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GP-5 Launchpad accessibility | BlindRyan</title>
+<meta name="description" content="Screen reader access for OpenGP5 Launchpad, the free desktop app for the Valeton GP-5 pedal: presets you can edit with JAWS and NVDA.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="sonobus-rp.html">SonoBus RP accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="guitar-tuner.html">Guitar and Bass Tuner</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="gp5-launchpad.html" aria-current="page">GP-5 Launchpad</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="pagehead"><img class="icon" src="images/gp5-launchpad.svg" alt="A small effects pedal with three knobs and a screen, beside a yellow speech bubble" width="112" height="112"><h1>GP-5 Launchpad accessibility</h1></div>
+<p class="lede">OpenGP5 Launchpad is a free desktop app for the Valeton GP-5 guitar and bass effects pedal. It loads
+firmware, captures and IRs, edits presets while you play, and backs everything up. I've made its Presets page work with
+JAWS and NVDA, using the keyboard.</p>
+<p>The OpenGP5 developer accepted these changes on 11 December 2026, so they're part of the official Launchpad, not a
+separate version. They'll be in the next Launchpad release after 0.5.0.</p>
+<p class="note"><strong>Tested with JAWS on Windows, using Launchpad's pretend pedal</strong>, not yet with a real GP-5.
+If you try it with a pedal, please
+<a href="mailto:ryan.fleury@gmail.com?subject=GP-5%20Launchpad%20with%20a%20screen%20reader">let me know how it goes</a>.</p>
+
+<h2>What changed</h2>
+<h3>Everywhere in the app</h3>
+<ul class="points">
+  <li>Keyboard focus stays on the control you're using when the page updates. Before, it fell back to the top of the
+  page, for example after every arrow key on a slider.</li>
+  <li>Opening a page takes you to its title, instead of the screen reader reading the whole page.</li>
+  <li>Results and errors are spoken, for example when a preset has been saved.</li>
+</ul>
+<h3>Presets (Valeton's firmware)</h3>
+<ul class="points">
+  <li>Changing a slider, switching an effect on or off, choosing a model or moving a block updates just that part,
+  so your screen reader stays where you are and only says what changed.</li>
+  <li>The effect chain is one toolbar: <kbd>Tab</kbd> reaches it once, then <kbd>Left Arrow</kbd>, <kbd>Right Arrow</kbd>,
+  <kbd>Home</kbd> and <kbd>End</kbd> move along it and show that block. Each block says its name, model, and whether it's on or off.</li>
+  <li>Arrowing through the preset list selects as you go, without "not selected" being read.</li>
+  <li>An option, <strong>Play each preset as I move to it</strong>, switches the pedal to each preset as you arrow
+  through the list. It never switches away from a preset with changes you haven't saved. When a preset loads, its amp and effects are read out.</li>
+</ul>
+<h3>Trying it without a pedal</h3>
+<p>Launchpad has a pretend pedal for trying the app without a GP-5. Starting Launchpad with <code>--pretend-pedal</code>
+uses a simulated pedal with Valeton's firmware. If you've let Launchpad download Valeton's firmware, it has Valeton's 50 factory presets.</p>
+
+<h2>Get it</h2>
+<ol class="steps">
+  <li>Download Launchpad from its releases page (link below). For Windows, choose the file ending in <strong>Setup &hellip; x64.exe</strong>.
+  Files are also there for Mac and Linux.</li>
+  <li>Check the version first: these changes are in the first release <strong>after 0.5.0</strong>. Until that's out,
+  the screen reader changes aren't in the download.</li>
+  <li>If Windows says "Windows protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong>.
+  Launchpad isn't code-signed.</li>
+  <li>Before installing new firmware on your pedal, read Launchpad's <a href="https://opengp5.github.io/docs/get-started/safety/">Before you flash</a>
+  page. Flashing custom firmware can go wrong.</li>
+</ol>
+<ul class="links">
+  <li><a class="button primary" href="https://github.com/OpenGP5/Launchpad/releases/latest">Launchpad releases and downloads</a></li>
+  <li><a class="button" href="https://opengp5.github.io/docs/launchpad/">Launchpad user guide</a></li>
+</ul>
+
+<h2>More</h2>
+<p>Other links: <a href="https://github.com/OpenGP5/Launchpad/pull/3">the changes, as accepted by OpenGP5</a> and
+<a href="https://github.com/OpenGP5/Launchpad">Launchpad's code</a>. OpenGP5 and Launchpad are not made by Valeton.
+"Valeton" and "GP-5" are Valeton's trademarks.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p><strong>Contact:</strong> questions, ideas or problems with any of these tools?
+    <a href="mailto:ryan.fleury@gmail.com?subject=About%20your%20accessible%20tools">Send me an email</a>
+    at ryan.fleury@gmail.com.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
