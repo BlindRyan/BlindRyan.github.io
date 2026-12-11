@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessible TONE3000 Browser | BlindRyan</title>
+<meta name="description" content="Search TONE3000's NAM captures and IRs, read each tone's details and download its models, with a screen reader or magnifier.">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script src="../settings.js"></script>
+<style>
+  .t3k-logo{display:block;width:min(20rem,100%);height:auto;margin:.25rem 0 .5rem}
+  .t3k-mark{display:inline-block;height:1.1em;width:auto;vertical-align:-.15em;margin-right:.35rem}
+  .account{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:1rem 0}
+  .avatar{width:2.5rem;height:2.5rem;border-radius:50%;object-fit:cover;border:.1rem solid var(--line)}
+  .lists ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
+  .lists a{display:inline-block;padding:.35rem 0;font-weight:700}
+  .lists a[aria-current=page]{color:var(--ink);text-decoration-thickness:.2em}
+  form.search{display:grid;gap:1rem;margin:1rem 0;max-width:44rem}
+  .field label{display:block;margin-bottom:.3rem}
+  input[type=search],input[type=text]{font:inherit;font-size:1.125rem;color:var(--ink);background:var(--bg);
+    border:.15rem solid var(--line);border-radius:.4rem;min-height:2.9rem;width:100%;padding:.4rem .75rem}
+  fieldset{border:.15rem solid var(--line);border-radius:.5rem;padding:.5rem 1rem 1rem;margin:0}
+  legend{font-weight:700;padding:0 .3rem}
+  .checks{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+  .check{display:flex;align-items:center;gap:.5rem}
+  .check input{width:1.4rem;height:1.4rem;margin:0;accent-color:var(--accent)}
+  .check label{font-weight:400}
+  .row{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button[aria-pressed=true]::before{content:'\2713  '}
+  .tones{list-style:none;margin:1rem 0;padding:0;display:grid;gap:1rem}
+  .tone{background:var(--card);border:.15rem solid var(--line);border-radius:.6rem;padding:1rem 1.25rem;
+    display:grid;grid-template-columns:6rem minmax(0,1fr);gap:1rem;align-items:start}
+  .tone h3{margin:0 0 .35rem;font-size:1.3rem}
+  .tone img.cover{width:6rem;height:6rem;object-fit:cover;border-radius:.4rem;background:var(--bg)}
+  .facts{margin:.25rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.15rem 1.25rem}
+  .facts div{display:flex;gap:.35rem}
+  .facts dt{font-weight:700}
+  .facts dd{margin:0}
+  .creator{display:inline-flex;align-items:center;gap:.4rem}
+  .creator img{width:1.6rem;height:1.6rem;border-radius:50%}
+  .pager{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:1rem 0}
+  .detail-head{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:1.25rem;align-items:start}
+  .detail-head img.cover{width:100%;height:auto;border-radius:.6rem}
+  .desc{white-space:pre-line}
+  .models{list-style:none;margin:.75rem 0;padding:0;display:grid;gap:.5rem}
+  .model{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;
+    border:.15rem solid var(--line);border-radius:.5rem;padding:.5rem .75rem}
+  .model .name{font-weight:700;overflow-wrap:anywhere}
+  .chips{list-style:none;margin:.25rem 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+  .chips li{border:.1rem solid var(--line);border-radius:1rem;padding:0 .6rem}
+  .error{border-left:.4rem solid var(--focus);background:var(--card);padding:.75rem 1rem;margin:1rem 0}
+  @media (max-width:40rem){
+    .tone{grid-template-columns:minmax(0,1fr)}
+    .detail-head{grid-template-columns:minmax(0,1fr)}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="../index.html">Home</a></li><li><a href="../public-domain-finder.html">Public Domain Finder</a></li><li><a href="./" aria-current="page">TONE3000 Browser</a></li><li><a href="../youtube-downloader.html">YouTube Downloader</a></li><li><a href="../sonobus.html">SonoBus accessibility</a></li><li><a href="../sonobus-rp.html">SonoBus RP accessibility</a></li><li><a href="../jamulus.html">Jamulus alert volumes</a></li><li><a href="../rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="../level-guide.html">Level Guide for REAPER</a></li><li><a href="../guitar-tuner.html">Guitar and Bass Tuner</a></li><li><a href="../obs-send.html">OBS Send for Ableton</a></li><li><a href="../gp5-launchpad.html">GP-5 Launchpad</a></li><li><a href="../ps22-mixer.html">PS22 Accessible Mixer</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <h1>Accessible TONE3000 Browser</h1>
+  <p class="lede">Search TONE3000's Neural Amp Modeler captures and impulse responses, read about each tone, and download its models,
+  with a screen reader or a magnifier.</p>
+  <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
+  <div id="account"></div>
+  <div id="view"></div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>An independent, accessible way to use <a href="https://www.tone3000.com">TONE3000</a>, built on the TONE3000 API.
+    Tones belong to their creators; each tone's licence is shown on its page. Not made by TONE3000.</p>
+    <p>Problems or ideas? <a href="mailto:ryan.fleury@gmail.com?subject=Accessible%20TONE3000%20Browser">Send me an email</a>.
+    More tools: <a href="../index.html">BlindRyan's accessible tools</a>.</p>
+  </div>
+</footer>
+<script>
+(() => {
+  // ── Settings ──────────────────────────────────────────────────────────────
+  // The publishable key (client_id) is public by design: it identifies this app in TONE3000's sign-in.
+  const CLIENT_ID = '';
+  const API = 'https://www.tone3000.com';
+  const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+  const LOGO = 'tone3000-logo.svg';
+
+  const GEARS = [['amp','Amp Head'],['amp-cab','Amp + Cab'],['pedal','Pedal'],['outboard','Outboard'],['cab','Cabinet'],['space','Spaces'],['experimental','Experimental']];
+  const GEAR = Object.fromEntries([...GEARS, ['full-rig','Amp + Cab'], ['ir','Impulse Response']]);
+  const FORMAT = { nam: 'NAM', ir: 'IR', 'aida-x': 'AIDA-X', 'aa-snapshot': 'Snapshot', proteus: 'Proteus' };
+  const SIZE = { standard: 'Standard', lite: 'Lite', feather: 'Feather', nano: 'Nano', custom: 'Custom' };
+  const LICENSE = { t3k: 'TONE3000 licence', 'cc-by': 'CC BY', 'cc-by-sa': 'CC BY-SA', 'cc-by-nc': 'CC BY-NC',
+    'cc-by-nc-sa': 'CC BY-NC-SA', 'cc-by-nd': 'CC BY-ND', 'cc-by-nc-nd': 'CC BY-NC-ND', cco: 'CC0 (public domain)' };
+  const ARCH = { '2': 'A2 (newest)', '1': 'A1 (older)', custom: 'Custom' };
+  const SORTS = [['best-match','Best match'],['trending','Trending'],['newest','Newest'],['downloads-all-time','Most downloaded'],['oldest','Oldest']];
+  const PAGE_SIZE = 25;
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  const $ = s => document.querySelector(s);
+  const view = $('#view'), accountBox = $('#account'), statusBox = $('#status');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = n => Number(n || 0).toLocaleString();
+  const plural = (n, one, many) => num(n) + ' ' + (Number(n) === 1 ? one : (many || one + 's'));
+  const date = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); };
+  const store = {
+    get(k){ try { return JSON.parse(localStorage.getItem('t3k-' + k)); } catch(e) { return null; } },
+    set(k, v){ try { localStorage.setItem('t3k-' + k, JSON.stringify(v)); } catch(e) {} },
+    del(k){ try { localStorage.removeItem('t3k-' + k); } catch(e) {} },
+  };
+  let sayTimer;
+  function say(text){
+    clearTimeout(sayTimer); statusBox.textContent = '';
+    sayTimer = setTimeout(() => { statusBox.textContent = text; }, 60);
+  }
+  function focusHeading(){
+    const h = view.querySelector('h2');
+    if (h){ h.setAttribute('tabindex', '-1'); h.focus(); }
+  }
+  const creatorName = u => u ? (u.display_name || u.username || '') : '';
+
+  // ── Sign-in (OAuth 2.0 with PKCE) ─────────────────────────────────────────
+  const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+  async function pkce(){
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
+    const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+    sessionStorage.setItem('t3k_code_verifier', verifier);
+    sessionStorage.setItem('t3k_state', state);
+    return { challenge, state };
+  }
+  async function startFlow(extra){
+    sessionStorage.setItem('t3k_return', location.hash || '#/search');
+    const p = await pkce();
+    const u = new URL(API + '/api/v1/oauth/authorize');
+    const params = { client_id: CLIENT_ID, redirect_uri: REDIRECT, response_type: 'code', code_challenge: p.challenge,
+      code_challenge_method: 'S256', state: p.state, ...extra };
+    for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+    location.href = u.toString();
+  }
+  const signIn = () => startFlow({});
+  const browseTone3000 = () => startFlow({ prompt: 'select_tone', menubar: 'true', preview: 'true' });
+
+  function saveTokens(t){
+    store.set('tokens', { access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + (Number(t.expires_in) || 3600) * 1000 - 30000 });
+  }
+  async function tokenRequest(body){
+    const r = await fetch(API + '/api/v1/oauth/token', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: CLIENT_ID, ...body }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(data.error_description || data.error || 'Sign-in failed'), { code: data.error, status: r.status });
+    return data;
+  }
+  async function handleCallback(){
+    const q = new URLSearchParams(location.search);
+    if (!q.has('code') && !q.has('error') && !q.has('canceled')) return null;
+    const state = sessionStorage.getItem('t3k_state'), verifier = sessionStorage.getItem('t3k_code_verifier');
+    sessionStorage.removeItem('t3k_state'); sessionStorage.removeItem('t3k_code_verifier');
+    const back = sessionStorage.getItem('t3k_return') || '#/search';
+    history.replaceState(null, '', location.pathname + back);
+    if (q.get('state') !== state) return { error: 'The sign-in could not be checked. Please try again.' };
+    if (q.get('error')) return { error: 'TONE3000 did not complete the sign-in (' + q.get('error') + ').' };
+    if (!q.get('code')) return { canceled: true };
+    try {
+      saveTokens(await tokenRequest({ grant_type: 'authorization_code', code: q.get('code'), code_verifier: verifier, redirect_uri: REDIRECT }));
+    } catch(e){ return { error: 'Signing in failed: ' + e.message }; }
+    const tone = q.get('tone_id');
+    if (tone) history.replaceState(null, '', location.pathname + '#/tone/' + encodeURIComponent(tone));
+    return { signedIn: true, tone };
+  }
+  let refreshing = null;
+  async function accessToken(){
+    const t = store.get('tokens');
+    if (!t) return null;
+    if (Date.now() < t.expires_at) return t.access_token;
+    refreshing ??= tokenRequest({ grant_type: 'refresh_token', refresh_token: t.refresh_token })
+      .then(n => { saveTokens(n); return n.access_token; })
+      .catch(e => { if (e.code === 'invalid_grant' || e.status === 400) store.del('tokens'); throw e; })
+      .finally(() => { refreshing = null; });
+    return refreshing;
+  }
+  class ApiError extends Error { constructor(msg, status){ super(msg); this.status = status; } }
+  async function api(path, init = {}){
+    let token = await accessToken();
+    if (!token) throw new ApiError('signed out', 401);
+    const go = tk => fetch(path.startsWith('http') ? path : API + path, { ...init, headers: { ...(init.headers || {}), Authorization: 'Bearer ' + tk } });
+    let r = await go(token);
+    if (r.status === 401){
+      const t = store.get('tokens');
+      if (t){ store.set('tokens', { ...t, expires_at: 0 }); token = await accessToken().catch(() => null); if (token) r = await go(token); }
+    }
+    if (r.status === 401){ store.del('tokens'); throw new ApiError('signed out', 401); }
+    if (!r.ok) throw new ApiError('HTTP ' + r.status, r.status);
+    return r;
+  }
+  const getJSON = async path => (await api(path)).json();
+  function problem(e){
+    if (e.status === 429) return 'TONE3000 limits how often this can be done. Please wait a minute and try again.';
+    if (e.status === 401) return 'You have been signed out. Please sign in again.';
+    if (e.status === 403) return 'TONE3000 does not allow this tone or action for your account.';
+    if (e.status === 404) return 'That tone could not be found. It may have been removed.';
+    return 'TONE3000 could not be reached. Check your connection and try again.';
+  }
+
+  // ── Account bar ───────────────────────────────────────────────────────────
+  let me = store.get('me');
+  function renderAccount(){
+    if (!store.get('tokens')){ accountBox.innerHTML = ''; return; }
+    accountBox.innerHTML = '<div class="account">'
+      + '<img class="t3k-logo" src="' + LOGO + '" alt="TONE3000" style="width:min(12rem,100%);margin:0">'
+      + (me?.avatar_url ? '<img class="avatar" src="' + esc(me.avatar_url) + '" alt="">' : '')
+      + '<span>Signed in to TONE3000 as <strong>' + esc(me ? '@' + me.username : '…') + '</strong></span>'
+      + '<button type="button" id="browse-t3k"><img class="t3k-mark" src="' + LOGO + '" alt="">Browse TONE3000</button>'
+      + '<button type="button" id="sign-out">Sign out</button></div>'
+      + '<nav class="lists" aria-label="Tone lists"><ul>'
+      + [['#/search','Search'],['#/trending','Trending'],['#/latest','Latest'],['#/favorites','My favourites'],['#/downloaded','My downloads'],['#/created','My tones']]
+          .map(([h, t]) => '<li><a href="' + h + '">' + t + '</a></li>').join('')
+      + '</ul></nav>';
+    $('#sign-out').addEventListener('click', () => { store.del('tokens'); store.del('me'); me = null; location.hash = ''; route(); say('Signed out of TONE3000.'); });
+    $('#browse-t3k').addEventListener('click', browseTone3000);
+    markCurrentList();
+  }
+  function markCurrentList(){
+    const top = '#/' + (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'search');
+    for (const a of accountBox.querySelectorAll('.lists a')){
+      if (a.getAttribute('href') === top) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    }
+  }
+  async function loadMe(){
+    try { me = await getJSON('/api/v1/user'); store.set('me', me); renderAccount(); } catch(e){}
+  }
+
+  // ── Views ─────────────────────────────────────────────────────────────────
+  function viewNotReady(){
+    view.innerHTML = '<h2>Not set up yet</h2><p class="note">This browser is waiting for its TONE3000 developer key. Please check back soon.</p>';
+  }
+  function viewWelcome(extra){
+    view.innerHTML = (extra ? '<p class="error" role="alert">' + esc(extra) + '</p>' : '')
+      + '<h2>Sign in to TONE3000</h2>'
+      + '<img class="t3k-logo" src="' + LOGO + '" alt="TONE3000">'
+      + '<p>The Accessible TONE3000 Browser has partnered with TONE3000 to give you access to a massive library of Neural Amp Modeler (NAM) captures and IRs of real analog gear, created by a global community of musicians.</p>'
+      + '<p>TONE3000 asks you to sign in before you can search or download. Choose <strong>Continue</strong>: TONE3000\'s sign-in page opens, where you type your email address, then the 6-digit code they email you. You then come straight back here.</p>'
+      + '<button type="button" class="primary" id="continue">Continue to TONE3000 sign-in</button>'
+      + '<p>No account yet? The same page creates a free one.</p>';
+    $('#continue').addEventListener('click', signIn);
+  }
+
+  function toneCard(t){
+    const img = (t.images || [])[0];
+    const u = t.user || {};
+    const models = t.format === 'ir' ? (t.irs_count || t.models_count) : t.models_count;
+    return '<li class="tone">'
+      + (img ? '<img class="cover" src="' + esc(img) + '" alt="" loading="lazy">' : '<span></span>')
+      + '<div><h3><a href="#/tone/' + t.id + '">' + esc(t.title) + '</a></h3>'
+      + '<dl class="facts">'
+      + '<div><dt>Gear:</dt><dd>' + esc(GEAR[t.gear] || t.gear || '') + '</dd></div>'
+      + '<div><dt>Format:</dt><dd>' + esc(FORMAT[t.format] || t.format || '') + '</dd></div>'
+      + '<div><dt>By:</dt><dd><span class="creator">' + (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="" loading="lazy">' : '') + '@' + esc(u.username || '') + (u.is_verified ? ' (verified)' : '') + '</span></dd></div>'
+      + '<div><dt>Models:</dt><dd>' + num(models) + '</dd></div>'
+      + '<div><dt>Downloads:</dt><dd>' + num(t.downloads_count) + '</dd></div>'
+      + '<div><dt>Favourites:</dt><dd>' + num(t.favorites_count) + '</dd></div>'
+      + (t.published_at ? '<div><dt>Published:</dt><dd>' + esc(date(t.published_at)) + '</dd></div>' : '')
+      + '</dl></div></li>';
+  }
+  function listHTML(tones){
+    return tones.length ? '<ul class="tones">' + tones.map(toneCard).join('') + '</ul>' : '<p>No tones found.</p>';
+  }
+  const moreLink = '<p><button type="button" class="browse-more"><img class="t3k-mark" src="' + LOGO + '" alt="">Discover more on TONE3000</button></p>';
+  function wireMore(){ for (const b of view.querySelectorAll('.browse-more')) b.addEventListener('click', browseTone3000); }
+
+  // Search
+  function readSearch(){
+    const q = new URLSearchParams(location.hash.split('?')[1] || '');
+    return { query: q.get('q') || '', gears: (q.get('gears') || '').split('_').filter(Boolean), format: q.get('format') || '',
+      sort: q.get('sort') || '', verified: q.get('verified') === '1', calibrated: q.get('calibrated') === '1',
+      architecture: q.get('arch') || '2', page: Math.max(1, Number(q.get('page')) || 1), ran: q.has('q') };
+  }
+  function searchHash(s){
+    const q = new URLSearchParams();
+    q.set('q', s.query);
+    if (s.gears.length) q.set('gears', s.gears.join('_'));
+    if (s.format) q.set('format', s.format);
+    if (s.sort) q.set('sort', s.sort);
+    if (s.verified) q.set('verified', '1');
+    if (s.calibrated) q.set('calibrated', '1');
+    if (s.architecture !== '2') q.set('arch', s.architecture);
+    if (s.page > 1) q.set('page', s.page);
+    return '#/search?' + q.toString();
+  }
+  async function viewSearch(focus){
+    const s = readSearch();
+    view.innerHTML = '<h2>Search tones</h2>'
+      + '<form class="search" id="search-form" role="search" aria-label="Tones">'
+      + '<div class="field"><label for="q">Search for</label><input type="search" id="q" value="' + esc(s.query) + '" autocomplete="off" placeholder="For example: plexi, 5150, Tube Screamer"></div>'
+      + '<fieldset><legend>Gear type</legend><div class="checks">'
+      + GEARS.map(([v, l]) => '<div class="check"><input type="checkbox" id="g-' + v + '" value="' + v + '"' + (s.gears.includes(v) ? ' checked' : '') + '><label for="g-' + v + '">' + l + '</label></div>').join('')
+      + '</div></fieldset>'
+      + '<div class="row">'
+      + '<div class="field"><label for="format">Format</label><select id="format"><option value="">NAM and IR</option><option value="nam"' + (s.format === 'nam' ? ' selected' : '') + '>NAM captures only</option><option value="ir"' + (s.format === 'ir' ? ' selected' : '') + '>IRs only</option></select></div>'
+      + '<div class="field"><label for="sort">Sort by</label><select id="sort"><option value="">Best match</option>'
+      + SORTS.slice(1).map(([v, l]) => '<option value="' + v + '"' + (s.sort === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>'
+      + '<div class="field"><label for="arch">NAM model type</label><select id="arch">'
+      + Object.entries(ARCH).map(([v, l]) => '<option value="' + v + '"' + (s.architecture === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>'
+      + '</div>'
+      + '<div class="checks"><div class="check"><input type="checkbox" id="verified"' + (s.verified ? ' checked' : '') + '><label for="verified">Verified creators only</label></div>'
+      + '<div class="check"><input type="checkbox" id="calibrated"' + (s.calibrated ? ' checked' : '') + '><label for="calibrated">Calibrated captures only</label></div></div>'
+      + '<div><button type="submit" class="primary">Search</button></div>'
+      + '</form><div id="results"></div>';
+    $('#search-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const n = { query: $('#q').value.trim(), gears: GEARS.map(g => g[0]).filter(v => $('#g-' + v).checked),
+        format: $('#format').value, sort: $('#sort').value, verified: $('#verified').checked, calibrated: $('#calibrated').checked,
+        architecture: $('#arch').value, page: 1 };
+      go(searchHash(n), 'results');
+    });
+    if (!s.ran){ if (focus) focusHeading(); return; }
+    await runSearch(s, focus);
+  }
+  async function runSearch(s, focus){
+    const box = $('#results');
+    box.innerHTML = '<p>Searching…</p>'; say('Searching TONE3000…');
+    const q = new URLSearchParams({ page: s.page, page_size: PAGE_SIZE, architecture: s.architecture });
+    if (s.query) q.set('query', s.query);
+    if (s.sort) q.set('sort', s.sort);
+    if (s.gears.length) q.set('gears', s.gears.join('_'));
+    if (s.format) q.set('format', s.format);
+    if (s.verified) q.set('verified', 'true');
+    if (s.calibrated) q.set('calibrated', 'true');
+    try {
+      const r = await getJSON('/api/v1/tones/search?' + q);
+      const tones = r.data || [], total = r.total ?? tones.length, pages = r.total_pages || 1;
+      const summary = total ? 'Found ' + plural(total, 'tone') + (pages > 1 ? '. Page ' + s.page + ' of ' + num(pages) : '') + '.' : 'No tones found. Try fewer filters or other words.';
+      box.innerHTML = '<h2 id="results-heading" tabindex="-1">Results' + (s.query ? ' for “' + esc(s.query) + '”' : '') + '</h2>'
+        + '<p>' + esc(summary) + '</p>' + listHTML(tones)
+        + (pages > 1 ? '<nav class="pager" aria-label="Pages of results">'
+          + '<button type="button" id="prev"' + (s.page <= 1 ? ' disabled' : '') + '>Previous page</button>'
+          + '<span>Page ' + s.page + ' of ' + num(pages) + '</span>'
+          + '<button type="button" id="next"' + (s.page >= pages ? ' disabled' : '') + '>Next page</button></nav>' : '')
+        + moreLink;
+      wireMore();
+      $('#prev')?.addEventListener('click', () => go(searchHash({ ...s, page: s.page - 1 }), 'results'));
+      $('#next')?.addEventListener('click', () => go(searchHash({ ...s, page: s.page + 1 }), 'results'));
+      say(summary);
+      if (focus === 'results') $('#results-heading').focus();
+      else if (focus) focusHeading();
+    } catch(e){
+      if (e.status === 401) return route();
+      box.innerHTML = '<p class="error" role="alert">' + esc(problem(e)) + '</p>';
+    }
+  }
+
+  // Simple lists: trending, latest, favourites, downloaded, created
+  const LISTS = {
+    trending: { title: 'Trending tones', path: '/api/v1/tones/trending', note: 'The 10 tones trending on TONE3000 right now.', partial: true },
+    latest: { title: 'Latest tones', path: '/api/v1/tones/latest', note: 'The 10 newest tones on TONE3000.', partial: true },
+    favorites: { title: 'My favourites', path: '/api/v1/tones/favorited', paged: true },
+    downloaded: { title: 'My downloads', path: '/api/v1/tones/downloaded', paged: true, note: 'Tones you have downloaded from TONE3000.' },
+    created: { title: 'My tones', path: '/api/v1/tones/created', paged: true, note: 'Tones you have made.' },
+  };
+  async function viewList(name, focus){
+    const L = LISTS[name];
+    const page = Math.max(1, Number(new URLSearchParams(location.hash.split('?')[1] || '').get('page')) || 1);
+    const gearOpt = name === 'trending' ? new URLSearchParams(location.hash.split('?')[1] || '').get('gear') || '' : '';
+    view.innerHTML = '<h2>' + L.title + '</h2>' + (L.note ? '<p>' + L.note + '</p>' : '')
+      + (name === 'trending' ? '<div class="row"><div class="field"><label for="tgear">Gear type</label><select id="tgear"><option value="">All gear</option>'
+        + GEARS.map(([v, l]) => '<option value="' + v + '"' + (gearOpt === v ? ' selected' : '') + '>' + l + '</option>').join('')
+        + '</select></div><button type="button" id="tgo">Show</button></div>' : '')
+      + '<div id="results"><p>Loading…</p></div>';
+    $('#tgo')?.addEventListener('click', () => go('#/trending' + ($('#tgear').value ? '?gear=' + $('#tgear').value : ''), 'results'));
+    if (focus === true) focusHeading();
+    try {
+      const q = L.paged ? '?page=' + page + '&page_size=' + PAGE_SIZE : (gearOpt ? '?gear=' + gearOpt : '');
+      const r = await getJSON(L.path + q);
+      const tones = r.data || [], pages = r.total_pages || 1;
+      const summary = (r.total ?? tones.length) ? plural(r.total ?? tones.length, 'tone') + (pages > 1 ? '. Page ' + page + ' of ' + pages : '') + '.' : 'No tones here yet.';
+      $('#results').innerHTML = '<p id="results-heading" tabindex="-1">' + esc(summary) + '</p>' + listHTML(tones)
+        + (pages > 1 ? '<nav class="pager" aria-label="Pages"><button type="button" id="prev"' + (page <= 1 ? ' disabled' : '') + '>Previous page</button><span>Page ' + page + ' of ' + pages + '</span><button type="button" id="next"' + (page >= pages ? ' disabled' : '') + '>Next page</button></nav>' : '')
+        + (L.partial ? moreLink : '');
+      wireMore();
+      $('#prev')?.addEventListener('click', () => go('#/' + name + '?page=' + (page - 1), 'results'));
+      $('#next')?.addEventListener('click', () => go('#/' + name + '?page=' + (page + 1), 'results'));
+      say(L.title + ': ' + summary);
+      if (focus === 'results') $('#results-heading').focus();
+    } catch(e){
+      if (e.status === 401) return route();
+      $('#results').innerHTML = '<p class="error" role="alert">' + esc(problem(e)) + '</p>';
+    }
+  }
+
+  // Tone details
+  async function viewTone(id, focus){
+    const arch = new URLSearchParams(location.hash.split('?')[1] || '').get('arch') || '2';
+    view.innerHTML = '<h2>Loading tone…</h2>';
+    if (focus) focusHeading();
+    let t;
+    try { t = await getJSON('/api/v1/tones/' + encodeURIComponent(id) + '?architecture=' + encodeURIComponent(arch)); }
+    catch(e){
+      if (e.status === 401) return route();
+      view.innerHTML = '<h2>Tone not available</h2><p class="error" role="alert">' + esc(problem(e)) + '</p><p><a href="#/search">Back to search</a></p>';
+      if (focus) focusHeading();
+      return;
+    }
+    const u = t.user || {};
+    const img = (t.images || [])[0];
+    const isNam = t.format === 'nam';
+    const counts = { '2': t.a2_models_count, '1': t.a1_models_count, custom: t.custom_models_count };
+    view.innerHTML = '<p><a href="javascript:history.back()" id="back">Back</a></p>'
+      + '<div class="detail-head">' + (img ? '<img class="cover" src="' + esc(img) + '" alt="">' : '<span></span>')
+      + '<div><h2>' + esc(t.title) + '</h2>'
+      + '<dl class="facts">'
+      + '<div><dt>Gear:</dt><dd>' + esc(GEAR[t.gear] || t.gear || '') + '</dd></div>'
+      + '<div><dt>Format:</dt><dd>' + esc(FORMAT[t.format] || t.format || '') + '</dd></div>'
+      + '<div><dt>By:</dt><dd><span class="creator">' + (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="">' : '') + esc(creatorName(u)) + ' (@' + esc(u.username || '') + ')' + (u.is_verified ? ', verified creator' : '') + '</span></dd></div>'
+      + '<div><dt>Downloads:</dt><dd>' + num(t.downloads_count) + '</dd></div>'
+      + '<div><dt>Favourites:</dt><dd>' + num(t.favorites_count) + '</dd></div>'
+      + (t.published_at ? '<div><dt>Published:</dt><dd>' + esc(date(t.published_at)) + '</dd></div>' : '')
+      + '<div><dt>Licence:</dt><dd>' + esc(LICENSE[t.license] || t.license || 'Not given') + '</dd></div>'
+      + (t.sizes?.length ? '<div><dt>Model sizes:</dt><dd>' + t.sizes.map(z => esc(SIZE[z] || z)).join(', ') + '</dd></div>' : '')
+      + '</dl>'
+      + '<ul class="links"><li><button type="button" id="fav" aria-pressed="' + (t.is_favorite ? 'true' : 'false') + '">Favourite</button></li>'
+      + '<li><a class="button" href="' + esc(t.url) + '">Open on TONE3000<span class="visually-hidden"> (TONE3000 website)</span></a></li></ul>'
+      + '</div></div>'
+      + (t.description ? '<h3>Description</h3><p class="desc">' + esc(t.description) + '</p>' : '')
+      + (t.makes?.length ? '<h3>Makes and models</h3><ul class="chips">' + t.makes.map(m => '<li>' + esc(m.name) + '</li>').join('') + '</ul>' : '')
+      + (t.tags?.length ? '<h3>Tags</h3><ul class="chips">' + t.tags.map(m => '<li>' + esc(m.name) + '</li>').join('') + '</ul>' : '')
+      + (t.links?.length ? '<h3>Links from the creator</h3><ul>' + t.links.map(l => '<li><a href="' + esc(l) + '">' + esc(l) + '</a></li>').join('') + '</ul>' : '')
+      + '<h3 id="models-heading">' + (isNam ? 'NAM models' : 'Files') + '</h3>'
+      + (isNam ? '<div class="row"><div class="field"><label for="tarch">Model type</label><select id="tarch">'
+          + Object.entries(ARCH).map(([v, l]) => '<option value="' + v + '"' + (arch === v ? ' selected' : '') + '>' + l + ' (' + num(counts[v]) + ')</option>').join('')
+          + '</select></div><button type="button" id="tarch-go">Show</button></div>' : '')
+      + '<div id="models"><p>Loading models…</p></div>';
+    $('#back').addEventListener('click', e => { e.preventDefault(); if (history.length > 1) history.back(); else go('#/search', true); });
+    $('#tarch-go')?.addEventListener('click', () => go('#/tone/' + t.id + ($('#tarch').value !== '2' ? '?arch=' + $('#tarch').value : ''), 'models'));
+    const fav = $('#fav');
+    fav.addEventListener('click', async () => {
+      const on = fav.getAttribute('aria-pressed') === 'true';
+      fav.disabled = true;
+      try {
+        await api('/api/v1/tones/' + t.id + '/favorite', { method: on ? 'DELETE' : 'PUT' });
+        fav.setAttribute('aria-pressed', on ? 'false' : 'true');
+        say(on ? 'Removed from your favourites.' : 'Added to your favourites.');
+      } catch(e){ say(problem(e)); }
+      fav.disabled = false; fav.focus();
+    });
+    if (focus === true) focusHeading();
+    loadModels(t, arch, focus === 'models');
+  }
+  async function loadModels(t, arch, focusModels){
+    const box = $('#models');
+    let models = [];
+    try {
+      for (let page = 1; page <= 5; page++){
+        const r = await getJSON('/api/v1/models?tone_id=' + t.id + '&page=' + page + '&page_size=100' + (t.format === 'nam' ? '&architecture=' + encodeURIComponent(arch) : ''));
+        models = models.concat(r.data || []);
+        if (!r.total_pages || page >= r.total_pages) break;
+      }
+    } catch(e){ box.innerHTML = '<p class="error" role="alert">' + esc(problem(e)) + '</p>'; return; }
+    if (!models.length){ box.innerHTML = '<p>No downloadable models of this type.</p>'; if (focusModels) $('#models-heading').focus(); return; }
+    box.innerHTML = '<p>' + plural(models.length, 'model') + '. Each downloads as its own file.</p>'
+      + (models.length > 1 ? '<p><button type="button" id="dl-all" class="primary">Download all ' + models.length + '</button></p>' : '')
+      + '<ul class="models">' + models.map((m, i) => '<li class="model"><span class="name">' + esc(m.name) + (m.size ? ' <span>(' + esc(SIZE[m.size] || m.size) + ')</span>' : '') + '</span>'
+        + '<button type="button" data-i="' + i + '">Download<span class="visually-hidden"> ' + esc(m.name) + '</span></button></li>').join('') + '</ul>';
+    for (const b of box.querySelectorAll('button[data-i]')) b.addEventListener('click', async () => {
+      b.disabled = true; await download(models[Number(b.dataset.i)], 1, 1, false, t.format); b.disabled = false; b.focus();
+    });
+    $('#dl-all')?.addEventListener('click', async e => {
+      const b = e.currentTarget; b.disabled = true;
+      let ok = 0;
+      for (let i = 0; i < models.length; i++) if (await download(models[i], i + 1, models.length, true, t.format)) ok++;
+      say('Finished: ' + ok + ' of ' + models.length + ' models downloaded.');
+      b.disabled = false; b.focus();
+    });
+    if (focusModels){ $('#models-heading').setAttribute('tabindex', '-1'); $('#models-heading').focus(); }
+  }
+  async function download(m, n, of, quiet, format){
+    say(of > 1 ? 'Downloading ' + n + ' of ' + of + ': ' + m.name : 'Downloading ' + m.name + '…');
+    try {
+      const r = await api(m.model_url);
+      const blob = await r.blob();
+      const disp = (r.headers.get('Content-Disposition') || '').match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);
+      const fromUrl = new URL(m.model_url).pathname.split('/').pop() || '';
+      const named = disp ? decodeURIComponent(disp[1]) : fromUrl;
+      const ext = /\.[a-z0-9]{2,5}$/i.test(named) ? named.slice(named.lastIndexOf('.'))
+        : (format === 'ir' || /wav/.test(blob.type) ? '.wav' : format === 'nam' || !format ? '.nam' : '');
+      const name = (m.name || 'model').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + ext;
+      const url = URL.createObjectURL(blob);
+      Object.assign(document.createElement('a'), { href: url, download: name }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      if (!quiet || of === 1) say('Downloaded ' + name + '. It is in your Downloads folder.');
+      if (of > 1) await new Promise(r => setTimeout(r, 400));
+      return true;
+    } catch(e){ say('Could not download ' + m.name + '. ' + problem(e)); return false; }
+  }
+
+  // ── Router ────────────────────────────────────────────────────────────────
+  let pendingFocus = false;
+  function go(hash, focus){ pendingFocus = focus || true; if (location.hash === hash) route(); else location.hash = hash; }
+  async function route(){
+    const focus = pendingFocus; pendingFocus = false;
+    if (!CLIENT_ID){ renderAccount(); return viewNotReady(); }
+    if (!store.get('tokens')){ renderAccount(); return viewWelcome(); }
+    renderAccount();
+    const [, top, rest] = location.hash.match(/^#\/?([^/?]*)\/?([^?]*)/) || [];
+    if (top === 'tone' && rest) return viewTone(decodeURIComponent(rest), focus);
+    if (LISTS[top]) return viewList(top, focus);
+    return viewSearch(focus);
+  }
+  window.addEventListener('hashchange', () => { if (!pendingFocus) pendingFocus = true; route(); });
+
+  (async () => {
+    if (!CLIENT_ID){ route(); return; }
+    const cb = await handleCallback();
+    if (cb?.error){ renderAccount(); viewWelcome(cb.error); return; }
+    if (store.get('tokens')){ if (!me || cb?.signedIn) loadMe(); }
+    await route();
+    if (cb?.signedIn){ say(cb.tone ? 'Signed in. Showing the tone you picked.' : 'Signed in to TONE3000.'); focusHeading(); }
+    else if (cb?.canceled) say('Back from TONE3000.');
+  })();
+})();
+</script>
+</body>
+</html>
