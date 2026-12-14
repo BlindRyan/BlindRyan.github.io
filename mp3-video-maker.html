@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MP3 Video Maker | BlindRyan</title>
+<meta name="description" content="MP3 Video Maker: turn a song into an MP4 video for YouTube, with JAWS, NVDA or Narrator.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <div class="site">BlindRyan</div>
+    <nav aria-label="Site">
+      <ul><li><a href="index.html">Home</a></li><li><a href="sonobus.html">SonoBus accessibility</a></li><li><a href="sonobus-rp.html">SonoBus RP accessibility</a></li><li><a href="jamulus.html">Jamulus alert volumes</a></li><li><a href="rhino-audio-router.html">Rhino Audio Router</a></li><li><a href="level-guide.html">Level Guide for REAPER</a></li><li><a href="guitar-tuner.html">Guitar and Bass Tuner</a></li><li><a href="obs-send.html">OBS Send for Ableton</a></li><li><a href="gp5-launchpad.html">GP-5 Launchpad</a></li><li><a href="ps22-mixer.html">PS22 Accessible Mixer</a></li><li><a href="tone3000/">TONE3000 Browser</a></li><li><a href="public-domain-finder.html">Public Domain Finder</a></li><li><a href="youtube-downloader.html">YouTube Downloader</a></li><li><a href="mp3-video-maker.html" aria-current="page">MP3 Video Maker</a></li></ul>
+    </nav>
+    <div class="display" role="group" aria-label="Display settings">
+      <div class="group">
+        <span id="size-label">Text size:</span>
+        <button type="button" id="smaller" aria-describedby="size-label size-now">Smaller</button>
+        <button type="button" id="larger" aria-describedby="size-label size-now">Larger</button>
+        <span id="size-now">100%</span>
+      </div>
+      <div class="group">
+        <label for="colours">Colours:</label>
+        <select id="colours">
+          <option value="">Match my computer</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (yellow on black)</option>
+        </select>
+      </div>
+      <div id="settings-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="pagehead"><img class="icon" src="images/mp3-video-maker.svg" alt="A yellow music note and an arrow leading to a video screen with a play button, for turning songs into videos" width="112" height="112"><h1>MP3 Video Maker</h1></div>
+<p class="lede">Turn a song into an MP4 video you can upload to YouTube. The video shows a picture you choose,
+or a plain coloured background with the song's title. Every control is a standard Windows control,
+so JAWS, NVDA and Narrator read everything.</p>
+
+<h2>What it does</h2>
+<ul class="points">
+  <li>Works with MP3, WAV, M4A, FLAC and WMA songs.</li>
+  <li>Listens to your song (tempo, loudness and tone) and suggests 10 original pictures in colours that suit its feel,
+  such as a sound wave, sun over mountains, a starry night, a vinyl record or stage spotlights.
+  Each picture in the list says what it shows. You can also use your own JPG or PNG, or a plain background.</li>
+  <li>You hear a beep when the song has been analyzed, and the Picture list gets the focus so you can arrow through the ideas.</li>
+  <li>Puts your title on the video, for example "Ryan Fleury - Song Name", or no text at all.</li>
+  <li>Saves a 1280 by 720 thumbnail for YouTube's custom thumbnail.</li>
+  <li>Makes full HD video (1920 by 1080, H.264, AAC audio at 192 kbps), the format YouTube recommends.
+  A 4-minute song takes well under a minute. The status line speaks the percent done, then "Done".</li>
+  <li>The picture ideas are drawn by the program itself, so they're yours to use anywhere, including YouTube.</li>
+</ul>
+
+<h2>Download</h2>
+<p>Nothing needs installing. It uses the video and audio encoders built into Windows 10 and 11.</p>
+<ul class="links">
+  <li><a class="button primary" href="downloads/MP3-Video-Maker.zip">Download MP3 Video Maker (zip, 0.4 MB)</a></li>
+</ul>
+
+<h2>Get started</h2>
+<ol class="steps">
+  <li>Download and unzip <strong>MP3-Video-Maker.zip</strong>, for example into your Documents folder.</li>
+  <li>Open the <strong>MP3 Video Maker</strong> folder and run <strong>MP3 Video Maker.exe</strong>.
+  If Windows says "Windows protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+  <li>Press <strong>Browse for song</strong> and choose your song. The title and save location are filled in for you.</li>
+  <li>Wait for the beep, then arrow up and down the <strong>Picture</strong> list and pick one.</li>
+  <li>Check the <strong>Title shown on the video</strong>, then press <strong>Make video</strong> or <kbd>Enter</kbd>.</li>
+</ol>
+<div class="note"><p>Tip: you can also drag a song onto <strong>MP3 Video Maker.exe</strong>, or use <strong>Open with</strong>,
+and the song is filled in when it starts.</p></div>
+
+<h2>Keyboard shortcuts</h2>
+<p>Press <kbd>Alt</kbd> and the letter to jump to each control.</p>
+<ul class="points">
+  <li><kbd>Alt</kbd>+<kbd>S</kbd>: Song file</li>
+  <li><kbd>Alt</kbd>+<kbd>Z</kbd>: Analyze song for picture ideas (runs it again, for example after pasting a path)</li>
+  <li><kbd>Alt</kbd>+<kbd>P</kbd>: Picture list</li>
+  <li><kbd>Alt</kbd>+<kbd>D</kbd>: Picture description</li>
+  <li><kbd>Alt</kbd>+<kbd>I</kbd>: Browse for your own picture</li>
+  <li><kbd>Alt</kbd>+<kbd>N</kbd>: New picture ideas (the same 10 ideas in different colours and layouts)</li>
+  <li><kbd>Alt</kbd>+<kbd>H</kbd>: Save thumbnail</li>
+  <li><kbd>Alt</kbd>+<kbd>T</kbd>: Title shown on the video</li>
+  <li><kbd>Alt</kbd>+<kbd>G</kbd>: Background colour, for the plain background</li>
+  <li><kbd>Alt</kbd>+<kbd>A</kbd>: Save video as, and <kbd>Alt</kbd>+<kbd>W</kbd> to choose where</li>
+  <li><kbd>Alt</kbd>+<kbd>M</kbd>: Make video, and <kbd>Alt</kbd>+<kbd>C</kbd> to cancel</li>
+</ul>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>Free tools built to work well with screen readers like JAWS, NVDA and VoiceOver, and with screen magnifiers. Your text size and colour choices are remembered in your own browser only.</p>
+    <p><strong>Contact:</strong> questions, ideas or problems with any of these tools?
+    <a href="mailto:ryan.fleury@gmail.com?subject=About%20your%20accessible%20tools">Send me an email</a>
+    at ryan.fleury@gmail.com.</p>
+    <p>Code and downloads: <a href="https://github.com/BlindRyan">BlindRyan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
