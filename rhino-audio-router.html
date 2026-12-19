@@ -54,7 +54,14 @@ without scripts, and it speaks status changes as they happen.</p>
   such as <a href="https://vb-audio.com/Cable/">VB-CABLE from VB-Audio</a>, programs like Zoom can hear REAPER as a microphone.</li>
   <li><strong>Announce level</strong> tells you the loudest level over the last 3 seconds, so you know sound is arriving.</li>
 </ul>
-<p>Version 0.3.0. Both jobs have been tested in REAPER. The VST3 version for other recording programs hasn't been tested yet.</p>
+<p>Version 0.3.2. Both jobs have been tested in REAPER. The VST3 version for other recording programs hasn't been tested yet.</p>
+
+<h2>What's new in 0.3.2</h2>
+<ul class="points">
+  <li><strong>Fixed a freeze:</strong> in version 0.3.0 and earlier, checking "Show all programs" made REAPER stop responding.
+  If you have an older version, please update.</li>
+  <li>The label of the Status box now says which version is open.</li>
+</ul>
 
 <h2>Requirements</h2>
 <ul class="points">
@@ -64,7 +71,7 @@ without scripts, and it speaks status changes as they happen.</p>
 
 <h2>Download</h2>
 <ul class="links">
-  <li><a class="button primary" href="https://github.com/BlindRyan/BlindRyan/raw/rhino-audio-router/downloads/RhinoAudioRouter-windows-x64.zip">Download Rhino Audio Router 0.3.0 (zip, 1.7 MB)</a></li>
+  <li><a class="button primary" href="https://github.com/BlindRyan/BlindRyan/raw/rhino-audio-router/downloads/RhinoAudioRouter-windows-x64.zip">Download Rhino Audio Router 0.3.2 (zip, 1.7 MB)</a></li>
   <li><a class="button" href="https://github.com/BlindRyan/BlindRyan#readme">Full guide</a></li>
 </ul>
 
@@ -78,6 +85,9 @@ without scripts, and it speaks status changes as they happen.</p>
 </ol>
 <p>For other recording programs, copy <strong>RhinoAudioRouter.vst3</strong> into
 <code>C:\Program Files\Common Files\VST3</code> instead, and rescan plugins.</p>
+<p><strong>If you're updating and have both files installed, replace both.</strong> REAPER lists them under the same name,
+so it's easy to open the old one by mistake. To check, press <kbd>Tab</kbd> to the Status box in the plugin window:
+its label should say version 0.3.2.</p>
 
 <h2>Record a program</h2>
 <ol class="steps">
