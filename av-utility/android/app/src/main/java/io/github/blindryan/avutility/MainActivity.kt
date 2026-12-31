@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -41,6 +42,9 @@ class MainActivity : Activity() {
     private var query = ""
     private var searching = false
     private var asking = false
+    private var opening = false
+    private var progressWindow: ProgressWindow? = null
+    private var hidden = false // "Keep searching" was chosen
 
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 
@@ -134,6 +138,11 @@ class MainActivity : Activity() {
         refresh()
     }
 
+    override fun onDestroy() {
+        closeProgress()
+        super.onDestroy()
+    }
+
     override fun onPause() {
         Work.listener = null
         super.onPause()
@@ -141,11 +150,65 @@ class MainActivity : Activity() {
 
     private fun refresh() {
         if (!searching && status.text.toString() != Work.status) status.text = Work.status
-        progress.progress = Work.percent
+        progress.isIndeterminate = Work.percent < 0
+        progress.progress = Work.percent.coerceAtLeast(0)
         progress.visibility = if (Work.busy) View.VISIBLE else View.GONE
         cancel.visibility = progress.visibility
+        if (Work.busy) {
+            if (progressWindow == null && !hidden) {
+                // Only the window in front should speak.
+                status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_NONE
+                progressWindow = ProgressWindow(this) { hidden = true; closeProgress() }
+            }
+            progressWindow?.update()
+            return
+        }
+        hidden = false
+        if (Work.openFolder) {
+            progressWindow?.update()
+            openFolderSoon()
+            return
+        }
+        closeProgress()
         askAboutMp3()
+        if (!asking) showOutcome()
     }
+
+    private fun closeProgress() {
+        progressWindow?.close()
+        progressWindow = null
+        status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
+
+    /** Leaves time to hear "MP3 saved" before the Files app comes up. */
+    private fun openFolderSoon() {
+        if (opening) return
+        opening = true
+        status.postDelayed({
+            opening = false
+            // If the screen was left in the meantime, this happens on return.
+            if (Work.openFolder && !Work.busy && Work.listener != null) {
+                Work.openFolder = false
+                closeProgress()
+                if (!Engine.openFolder(this)) Work.say("MP3 saved in Download, in the AV Utility folder.")
+            }
+        }, 2500)
+    }
+
+    private fun showOutcome() {
+        val outcome = Work.outcome ?: return
+        Work.outcome = null
+        val box = AlertDialog.Builder(this).setTitle(outcome.heading).setMessage(outcome.message)
+            .setPositiveButton("Close", null)
+        if (outcome.saved) box.setNeutralButton("Open folder") { _, _ -> Engine.openFolder(this) }
+        box.show()
+    }
+
+    /** Marks the choice made last time, so it's easy to pick again. */
+    private fun withLast(names: List<String>, last: Int) =
+        names.mapIndexed { i, name -> if (i == last) "$name (last used)" else name }.toTypedArray()
+
+    private val prefs get() = getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     // ---------------- yt-dlp ----------------
     private fun prepare(force: Boolean) {
@@ -234,7 +297,7 @@ class MainActivity : Activity() {
         val names = arrayOf("Download audio", "Download video", "Copy link", "Open in YouTube or browser")
         AlertDialog.Builder(this).setTitle(r.title).setItems(names) { _, which ->
             when (which) {
-                0, 1 -> Work.add(this, Job.Download(r.title, r.url, which == 0))
+                0, 1 -> chooseQuality(r, which == 0)
                 2 -> {
                     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Link", r.url))
                     Work.say("Link copied.")
@@ -244,22 +307,35 @@ class MainActivity : Activity() {
         }.setNegativeButton("Close", null).show()
     }
 
+    private fun chooseQuality(r: Result, audio: Boolean) {
+        val choices = if (audio) AUDIO_QUALITIES else VIDEO_QUALITIES
+        val key = if (audio) "audioQuality" else "videoQuality"
+        AlertDialog.Builder(this).setTitle(if (audio) "Audio quality" else "Video quality")
+            .setItems(withLast(choices.map { it.name }, prefs.getInt(key, -1))) { _, which ->
+                prefs.edit().putInt(key, which).apply()
+                Work.add(this, Job.Download(r.title, r.url, audio, choices[which].format))
+            }.setNegativeButton("Close", null).show()
+    }
+
     // ---------------- MP3 question ----------------
     private fun askAboutMp3() {
         if (asking || isFinishing) return
         val files = Work.takeFinishedAudio()
         if (files.isEmpty()) return
         asking = true
-        val what = if (files.size == 1) "${files[0].title} was saved as an MPEG-4 audio file. Do you want to convert it to MP3?"
-        else "${files.size} audio files were saved as MPEG-4. Do you want to convert them all to MP3?"
+        val what = if (files.size == 1) "${files[0].title} is saved. Convert it to MP3?"
+        else "${files.size} audio files are saved. Convert them all to MP3?"
         fun keep() {
-            Work.say("Kept as MPEG-4 audio.")
+            Work.say("Kept the original audio.")
             thread { files.forEach { it.file.parentFile?.deleteRecursively() } }
         }
-        AlertDialog.Builder(this).setTitle("Convert to MP3?")
-            .setMessage("$what The original file is kept either way.")
-            .setPositiveButton("Yes") { _, _ -> Work.add(this, Job.Convert(files)) }
-            .setNegativeButton("No") { _, _ -> keep() }
+        val last = MP3_RATES.indexOf(prefs.getInt("mp3Rate", -1))
+        AlertDialog.Builder(this).setTitle(what)
+            .setItems(withLast(MP3_RATES.map(::mp3Name), last)) { _, which ->
+                prefs.edit().putInt("mp3Rate", MP3_RATES[which]).apply()
+                Work.add(this, Job.Convert(files, MP3_RATES[which]))
+            }
+            .setNegativeButton("No, keep the original only") { _, _ -> keep() }
             .setOnCancelListener { keep() }
             .setOnDismissListener { asking = false }
             .show()
@@ -267,14 +343,16 @@ class MainActivity : Activity() {
 
     // ---------------- menu ----------------
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, 1, 0, "Update yt-dlp")
-        menu.add(0, 2, 1, "About and help")
+        menu.add(0, 3, 0, "Open downloads folder")
+        menu.add(0, 1, 1, "Update yt-dlp")
+        menu.add(0, 2, 2, "About and help")
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             1 -> if (Work.busy) Work.say("Wait for the download to finish first.") else prepare(true)
+            3 -> if (!Engine.openFolder(this)) Work.say("Your files are in Download, in the AV Utility folder.")
             2 -> thread {
                 val version = try { Engine.version(this) } catch (e: Throwable) { null }
                 runOnUiThread { about(version ?: "not known yet") }
@@ -286,8 +364,10 @@ class MainActivity : Activity() {
 
     private fun about(version: String) {
         AlertDialog.Builder(this).setTitle("AV Utility ${BuildConfig.VERSION_NAME}").setMessage(
-            "Search, then double tap a result to download its audio or video.\n\n" +
+            "Search, then double tap a result to download its audio or video. You choose the quality each time.\n\n" +
                 "Files are saved in your phone's Download folder, in a folder called AV Utility.\n\n" +
+                "After an MP3 is made, that folder opens by itself. You can also open it from the menu.\n\n" +
+                "A higher MP3 bit rate makes a bigger file, but it can't sound better than the audio YouTube has.\n\n" +
                 "You can also use Share in the YouTube app and choose AV Utility.\n\n" +
                 "If downloads stop working, choose Update yt-dlp from the menu.\n\n" +
                 "Please only download videos you have the right to save.\n\nyt-dlp version: $version"

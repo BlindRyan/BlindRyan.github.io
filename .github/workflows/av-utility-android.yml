@@ -49,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          version=$(sed -n 's/^val appVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)
           tag="av-utility-v$version"; title="AV Utility $version"; kind=--latest=false
           if [ "$GITHUB_REF_NAME" != main ]; then
             tag="$tag-test"; title="$title (test version)"; kind=--prerelease

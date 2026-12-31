@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val appVersion = "1.3"
 val runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
 android {
@@ -14,7 +15,7 @@ android {
         minSdk = 29
         targetSdk = 34
         versionCode = runNumber
-        versionName = "1.3"
+        versionName = "$appVersion build $runNumber"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Phones use arm64. The automatic test runs on an x86_64 emulator.
         ndk { abiFilters += (findProperty("abi") as String? ?: "arm64-v8a") }

@@ -1,8 +1,12 @@
 package io.github.blindryan.avutility
 
+import android.app.DownloadManager
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.media.MediaMetadataRetriever
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
@@ -108,7 +112,7 @@ object Engine {
         }
     }
 
-    fun download(context: Context, url: String, audio: Boolean, folder: File, progress: (Int) -> Unit): File {
+    fun download(context: Context, url: String, audio: Boolean, format: String, folder: File, progress: (Int, Long) -> Unit): File {
         start(context)
         folder.deleteRecursively()
         folder.mkdirs()
@@ -117,17 +121,37 @@ object Engine {
         request.addOption("--no-mtime")
         request.addOption("--windows-filenames")
         request.addOption("-o", File(folder, "%(title).120B.%(ext)s").path)
-        if (audio) {
-            request.addOption("-f", "bestaudio[ext=m4a]/bestaudio")
-        } else {
-            request.addOption("-f", "bv*[vcodec^=avc1]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b")
-            request.addOption("--merge-output-format", "mp4")
+        request.addOption("-f", format)
+        if (!audio) request.addOption("--merge-output-format", "mp4")
+        // A video usually comes in two parts, picture then sound. Show them as
+        // one count that only goes up.
+        var part = 0
+        var last = 0f
+        YoutubeDL.getInstance().execute(request, PROCESS) { percent, seconds, _ ->
+            if (percent >= 0) {
+                if (percent < last - 50) part++
+                last = percent
+                val overall = when {
+                    audio -> percent
+                    part == 0 -> percent * 0.9f
+                    else -> 90 + percent * 0.1f
+                }
+                progress(overall.toInt().coerceIn(0, 100), seconds)
+            }
         }
-        YoutubeDL.getInstance().execute(request, PROCESS) { percent, _, _ -> progress(percent.toInt()) }
-        return folder.listFiles()?.maxByOrNull { it.length() } ?: throw Exception("No file was saved.")
+        val file = folder.listFiles()?.maxByOrNull { it.length() } ?: throw Exception("No file was saved.")
+        return if (audio && file.extension == "webm") opusFile(context, file) else file
     }
 
-    fun ffmpeg(context: Context, vararg args: String) {
+    /** Puts Opus audio in a file that music players recognise. The sound isn't changed. */
+    fun opusFile(context: Context, source: File): File {
+        val target = File(source.parentFile, source.nameWithoutExtension + ".opus")
+        ffmpeg(context, "-i", source.path, "-vn", "-c:a", "copy", target.path)
+        source.delete()
+        return target
+    }
+
+    fun ffmpeg(context: Context, vararg args: String, line: (String) -> Unit = {}) {
         start(context)
         val program = File(context.applicationInfo.nativeLibraryDir, "libffmpeg.so").path
         val packages = File(context.noBackupFilesDir, "youtubedl-android/packages")
@@ -137,16 +161,35 @@ object Engine {
         val process = builder.redirectErrorStream(true).start()
         converting = process
         try {
-            val message = process.inputStream.bufferedReader().readText()
-            if (process.waitFor() != 0) throw Exception(message.trim().lines().last().take(200))
+            var message = ""
+            process.inputStream.bufferedReader().forEachLine {
+                if (Regex("^\\w+=.*").matches(it)) line(it) else message = it
+            }
+            if (process.waitFor() != 0) throw Exception(message.trim().take(200))
         } finally {
             converting = null
         }
     }
 
-    fun convert(context: Context, source: File): File {
+    private fun lengthMs(file: File): Long {
+        val reader = MediaMetadataRetriever()
+        return try {
+            reader.setDataSource(file.path)
+            reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0
+        } catch (e: Exception) {
+            0
+        } finally {
+            reader.release()
+        }
+    }
+
+    fun convert(context: Context, source: File, rate: Int = 192, progress: (Int) -> Unit = {}): File {
+        val total = lengthMs(source)
         val target = File(source.parentFile, source.nameWithoutExtension + ".mp3")
-        ffmpeg(context, "-i", source.path, "-vn", "-c:a", "libmp3lame", "-b:a", "192k", target.path)
+        ffmpeg(context, "-progress", "pipe:1", "-i", source.path, "-vn", "-c:a", "libmp3lame", "-b:a", "${rate}k", target.path) {
+            val done = it.substringAfter("out_time_us=", "").toLongOrNull()
+            if (done != null && total > 0) progress((done / 10 / total).toInt().coerceIn(0, 100))
+        }
         return target
     }
 
@@ -160,6 +203,7 @@ object Engine {
         val type = when (file.extension) {
             "mp3" -> "audio/mpeg"
             "m4a" -> "audio/mp4"
+            "opus" -> "audio/ogg"
             "mp4" -> "video/mp4"
             else -> "application/octet-stream"
         }
@@ -177,6 +221,26 @@ object Engine {
             resolver.delete(uri, null, null)
             throw e
         }
+    }
+
+    /** Opens the phone's Files app at the folder where everything is saved. */
+    fun openFolder(context: Context): Boolean {
+        val folder = DocumentsContract.buildDocumentUri(
+            "com.android.externalstorage.documents", "primary:${Environment.DIRECTORY_DOWNLOADS}/AV Utility"
+        )
+        val choices = listOf(
+            Intent(Intent.ACTION_VIEW).setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR),
+            Intent(DownloadManager.ACTION_VIEW_DOWNLOADS),
+        )
+        for (intent in choices) {
+            try {
+                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return true
+            } catch (e: Exception) {
+                continue
+            }
+        }
+        return false
     }
 
     fun plainError(e: Throwable): String {
