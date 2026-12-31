@@ -1,0 +1,6 @@
+wxPython>=4.2.1
+yt-dlp[default]
+deno
+imageio-ffmpeg
+accessible_output2; sys_platform == "win32"
+pyobjc-framework-Cocoa; sys_platform == "darwin"

@@ -1,0 +1,125 @@
+name: Build AV Utility
+
+on:
+  push:
+    branches: [main, av-utility-installers]
+    paths: ['av-utility/source/**', '.github/workflows/av-utility.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+    working-directory: av-utility/source
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Windows, os: windows-latest}
+          - {name: Mac, os: macos-15}
+    name: Build for ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Install libraries
+        run: python -m pip install -r requirements.txt pyinstaller pillow
+      - name: Test the downloads and MP3 question
+        run: PYTHONIOENCODING=utf-8 python flow_test.py
+        timeout-minutes: 8
+      - name: Build the app
+        run: python build.py
+      - name: Make the Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          python -c "from PIL import Image; Image.open('icon.png').save('icon.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
+          test -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" || choco install innosetup --version 6.4.3 -y --no-progress
+          version=$(sed -n 's/^APP_VERSION = "\(.*\)".*/\1/p' av_utility.py | tr -d '\r')
+          MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$version" installer.iss
+      - name: Make the Mac installer
+        if: runner.os == 'macOS'
+        run: bash build_pkg.sh
+      - run: ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: av-utility/source/out/*
+          if-no-files-found: error
+
+  check:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Windows, os: windows-latest}
+          - {name: Mac, os: macos-15}
+          - {name: Mac, os: macos-26}
+    name: Install and check on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run: {shell: bash, working-directory: .}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: '${{ matrix.name }}'}
+      - name: Install on Windows and check
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process .\AV-Utility-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/TASKS=desktopicon' -Wait -PassThru
+          if ($p.ExitCode) { throw "Setup failed $($p.ExitCode)" }
+          $s = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\AV Utility.lnk')
+          $s.TargetPath
+          if (-not (Test-Path $s.TargetPath)) { throw 'The desktop shortcut is broken' }
+          foreach ($extra in @('--force-update', '')) {
+            $a = @($extra, '--self-test', "$pwd\report.json") | Where-Object { $_ }
+            $p = Start-Process $s.TargetPath -ArgumentList $a -Wait -PassThru
+            Get-Content report.json
+            if ($p.ExitCode) { throw 'The self-test failed' }
+            Remove-Item report.json
+          }
+      - name: Install on Mac and check
+        if: runner.os == 'macOS'
+        run: |
+          sudo installer -pkg AV-Utility-Mac.pkg -target /
+          app="/Applications/AV Utility.app"
+          codesign --verify --deep --strict "$app"
+          file "$app/Contents/MacOS/AV Utility"
+          for extra in --force-update ""; do
+            code=0
+            "$app/Contents/MacOS/AV Utility" $extra --self-test "$PWD/report.json" || code=$?
+            cat report.json; rm -f report.json
+            test $code = 0
+          done
+          open "$app"; sleep 10; pgrep -fl "AV Utility"
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run: {shell: bash, working-directory: .}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: files, merge-multiple: true}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^APP_VERSION = "\(.*\)".*/\1/p' av-utility/source/av_utility.py)
+          tag="av-utility-v$version"; title="AV Utility $version"; extra=()
+          if [ "$GITHUB_REF_NAME" != main ]; then
+            tag="$tag-test"; title="$title (test version)"; extra=(--prerelease)
+          fi
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" files/AV-Utility-Setup.exe files/AV-Utility-Mac.pkg \
+            --target "$GITHUB_SHA" --title "$title" "${extra[@]}" \
+            --notes "Windows: AV-Utility-Setup.exe. Mac with Apple silicon: AV-Utility-Mac.pkg."
