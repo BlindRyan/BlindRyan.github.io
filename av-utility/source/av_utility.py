@@ -985,10 +985,17 @@ def clean_error(message):
 
 def self_test(report_path):
     """Used when building: checks that the installed app has all its parts."""
+    import faulthandler
     import tempfile
     import traceback
     report = {"version": APP_VERSION}
     ok = True
+    stuck = open(report_path + ".stuck", "w")
+    faulthandler.dump_traceback_later(240, exit=True, file=stuck)
+
+    def save():
+        with open(report_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2)
 
     def step(name, action, required=True):
         nonlocal ok
@@ -997,7 +1004,9 @@ def self_test(report_path):
         except Exception:
             report[name] = "FAILED " + traceback.format_exc()[-700:]
             ok = ok and not required
+        save()
 
+    save()
     app = wx.App(False)
     frame = MainFrame()
     frame.Show()
@@ -1046,15 +1055,12 @@ def self_test(report_path):
     if "--force-update" in sys.argv:
         step("update", lambda: updates.update(force=True))
     step("online", online, required=False)
-    with open(report_path, "w", encoding="utf-8") as f:
-        json.dump(report, f, indent=2)
-    frame.Destroy()
-    return 0 if ok else 1
+    os._exit(0 if ok else 1)
 
 
 def main():
     if "--self-test" in sys.argv:
-        sys.exit(self_test(sys.argv[-1]))
+        self_test(sys.argv[-1])
     app = wx.App(False)
     app.SetAppName(APP_NAME)
     frame = MainFrame()

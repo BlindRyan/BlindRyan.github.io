@@ -12,7 +12,7 @@ command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--one
            "--name", "AV Utility", "--icon", "icon.png",
            "--add-binary", f"{deno.find_deno_bin()}{sep}helpers",
            "--collect-all", "imageio_ffmpeg", "--collect-all", "yt_dlp_ejs",
-           "--copy-metadata", "yt-dlp", "--hidden-import", "certifi"]
+           "--copy-metadata", "yt-dlp", "--hidden-import", "certifi", "--exclude-module", "numpy"]
 # yt-dlp updates itself later, so include all of the standard library it might
 # start using.
 for name in sorted(sys.stdlib_module_names):

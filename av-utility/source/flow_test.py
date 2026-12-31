@@ -1,5 +1,6 @@
 """Checks downloading, the MP3 question, cancelling and errors, with a stand-in for YouTube."""
-import sys,os,subprocess,tempfile,time,types
+import faulthandler,sys,os,subprocess,tempfile,time,types
+faulthandler.dump_traceback_later(200,exit=True)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 os.environ['APPDATA']=tempfile.mkdtemp()
 import wx, av_utility as S
@@ -21,26 +22,32 @@ class D:
 app=wx.App(False); f=S.MainFrame(); f.Show()
 real=wx.MessageDialog; S.wx.MessageDialog=D
 f.settings['download_folder']=out
-def pump(cond,t=150):
-    e=time.time()+t
-    loop=wx.GUIEventLoop(); a=wx.EventLoopActivator(loop)
-    while not cond():
-        assert time.time()<e,('timeout',spoken[-5:])
-        while loop.Pending(): loop.Dispatch()
-        app.ProcessPendingEvents(); loop.ProcessIdle(); time.sleep(.01)
 def dl(*items,audio=True):
     f.results=[dict(title=n,channel='c',duration=1,views=1,live=False,url=f'{s}|{n}') for s,n in items]
     f.results_list.Set([n for _,n in items])
     for i in range(len(items)): f.results_list.SetSelection(i); f.download_selected(audio)
 idle=lambda: not f.downloading and not f.queue and not f.mp3_candidates
-answers[:]=[wx.ID_YES]; dl((2,'one')); pump(idle); assert sorted(os.listdir(out))==['one.m4a','one.mp3'] and len(asked)==1,(os.listdir(out),asked)
-asked.clear(); answers[:]=[wx.ID_YES]; dl((2,'one')); pump(idle); assert 'one (2).mp3' in os.listdir(out)
-asked.clear(); answers[:]=[wx.ID_NO]; dl((1,'keep')); pump(idle); assert not os.path.exists(out+'/keep.mp3') and len(asked)==1
-asked.clear(); answers[:]=[wx.ID_YES]; dl((1,'a'),(1,'b'),(1,'c')); pump(idle); assert len(asked)==1 and '3 MP3' in spoken[-1],(asked,spoken[-1])
-asked.clear(); dl((1,'vid'),audio=False); pump(idle); assert not asked
-answers[:]=[wx.ID_YES]; dl((2400,'long')); pump(lambda: 'Converting to MP3...'==spoken[-1]); t=time.time(); pump(lambda: time.time()-t>.4); f.on_cancel(); pump(idle); assert [x for x in os.listdir(out) if x.startswith('long')]==['long.m4a'] and 'cancelled' in spoken[-1],spoken[-1]
-f.ffmpeg_ok=f.ffmpeg; f.ffmpeg=sys.executable; answers[:]=[wx.ID_YES]; dl((1,'bad')); pump(idle); assert 'failed' in spoken[-1]
-f.ffmpeg=None; asked.clear(); dl((1,'nof')); pump(idle); assert not asked and 'missing' in spoken[-1]
-print('All flow tests passed')
-sys.stdout.flush()
-os._exit(0)
+def steps():
+    answers[:]=[wx.ID_YES]; dl((2,'one')); yield (idle); assert sorted(os.listdir(out))==['one.m4a','one.mp3'] and len(asked)==1,(os.listdir(out),asked)
+    asked.clear(); answers[:]=[wx.ID_YES]; dl((2,'one')); yield (idle); assert 'one (2).mp3' in os.listdir(out)
+    asked.clear(); answers[:]=[wx.ID_NO]; dl((1,'keep')); yield (idle); assert not os.path.exists(out+'/keep.mp3') and len(asked)==1
+    asked.clear(); answers[:]=[wx.ID_YES]; dl((1,'a'),(1,'b'),(1,'c')); yield (idle); assert len(asked)==1 and '3 MP3' in spoken[-1],(asked,spoken[-1])
+    asked.clear(); dl((1,'vid'),audio=False); yield (idle); assert not asked
+    answers[:]=[wx.ID_YES]; dl((2400,'long')); yield (lambda: 'Converting to MP3...'==spoken[-1]); t=time.time(); yield (lambda: time.time()-t>.4); f.on_cancel(); yield (idle); assert [x for x in os.listdir(out) if x.startswith('long')]==['long.m4a'] and 'cancelled' in spoken[-1],spoken[-1]
+    f.ffmpeg_ok=f.ffmpeg; f.ffmpeg=sys.executable; answers[:]=[wx.ID_YES]; dl((1,'bad')); yield (idle); assert 'failed' in spoken[-1]
+    f.ffmpeg=None; asked.clear(); dl((1,'nof')); yield (idle); assert not asked and 'missing' in spoken[-1]
+
+run=steps(); waiting=None
+def tick():
+    """Runs the steps inside the app's normal event loop."""
+    global waiting
+    try:
+        if waiting is None or waiting():
+            waiting=next(run)
+    except StopIteration:
+        print('All flow tests passed',flush=True); os._exit(0)
+    except BaseException:
+        import traceback; traceback.print_exc(); print(spoken[-5:],flush=True); os._exit(1)
+    wx.CallLater(20,tick)
+wx.CallLater(200,tick)
+app.MainLoop()

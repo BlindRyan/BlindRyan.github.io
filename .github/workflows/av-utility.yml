@@ -53,23 +53,32 @@ jobs:
           path: av-utility/source/out/*
           if-no-files-found: error
       - name: Install on Windows and check
+        timeout-minutes: 16
         if: runner.os == 'Windows'
         shell: pwsh
         working-directory: av-utility/source/out
         run: |
-          $p = Start-Process .\AV-Utility-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/TASKS=desktopicon' -Wait -PassThru
+          $p = Start-Process .\AV-Utility-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/TASKS=desktopicon','/LOG=setup.log' -PassThru
+          $h = $p.Handle
+          if (-not $p.WaitForExit(240000)) { Get-Content setup.log -Tail 30; throw 'Setup got stuck' }
+          Write-Host 'Setup finished'
           if ($p.ExitCode) { throw "Setup failed $($p.ExitCode)" }
           $s = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\AV Utility.lnk')
           $s.TargetPath
           if (-not (Test-Path $s.TargetPath)) { throw 'The desktop shortcut is broken' }
           foreach ($extra in @('--force-update', '')) {
             $a = @($extra, '--self-test', "$pwd\report.json") | Where-Object { $_ }
-            $p = Start-Process $s.TargetPath -ArgumentList $a -Wait -PassThru
-            Get-Content report.json
-            if ($p.ExitCode) { throw 'The self-test failed' }
-            Remove-Item report.json
+            Write-Host "Running the app with $a"
+            $p = Start-Process $s.TargetPath -ArgumentList $a -PassThru
+            $h = $p.Handle
+            $done = $p.WaitForExit(300000)
+            Get-Process | Where-Object MainWindowTitle | Select-Object Name, MainWindowTitle | Format-Table | Out-String
+            Get-Content report.json, report.json.stuck
+            if (-not $done -or $p.ExitCode) { throw "The self-test failed: finished $done, code $($p.ExitCode)" }
+            Remove-Item report.json*
           }
       - name: Install on Mac and check
+        timeout-minutes: 16
         if: runner.os == 'macOS'
         working-directory: av-utility/source/out
         run: |
@@ -80,7 +89,7 @@ jobs:
           for extra in --force-update ""; do
             code=0
             "$app/Contents/MacOS/AV Utility" $extra --self-test "$PWD/report.json" || code=$?
-            cat report.json; rm -f report.json
+            cat report.json report.json.stuck; rm -f report.json*
             test $code = 0
           done
           open "$app"; sleep 10; pgrep -fl "AV Utility"
