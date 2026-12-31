@@ -42,7 +42,7 @@
 </header>
 <main id="main" class="wrap" tabindex="-1">
 <div class="pagehead"><img class="icon" src="images/av-utility.svg" alt="A video screen with a play button, and a yellow arrow pointing down for downloading" width="112" height="112"><h1>AV Utility</h1></div>
-<p class="lede">Search YouTube and download videos (MP4) or audio (MPEG-4 or MP3), with every control readable by JAWS and NVDA
+<p class="lede">Search YouTube and download videos (MP4) or audio (MPEG-4, Opus or MP3), with every control readable by JAWS and NVDA
 and everything done from the keyboard.</p>
 <h2>What it does</h2>
 <ul class="points">
@@ -50,8 +50,10 @@ and everything done from the keyboard.</p>
   Each result reads as title, channel, length and views.</li>
   <li><kbd>Enter</kbd> on a result downloads it in the format you chose (video or audio).
   <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> always gets video, and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> always gets audio.</li>
-  <li>Audio is saved as MPEG-4 (an .m4a file). When it finishes, you're asked whether to convert it to MP3:
-  press <kbd>Y</kbd> or <kbd>N</kbd>. The original is kept either way.</li>
+  <li>Choose the quality each time: audio at about 48 or 128 kilobits or the highest YouTube has, or video from 360p up to the best available.</li>
+  <li>When audio finishes, you're asked whether to make an MP3, at 128, 192, 256 or 320 kilobits. The original is kept either way,
+  and the folder opens with the MP3 selected.</li>
+  <li>A progress window shows the percentage and time left, with buttons to cancel or to keep searching.</li>
   <li>Paste a video or playlist link into the search box instead of searching.</li>
   <li>Speaks progress at 25, 50 and 75 percent and "Download complete" in your screen reader's own voice.
   <kbd>F2</kbd> speaks the current status at any time.</li>
@@ -61,7 +63,7 @@ and everything done from the keyboard.</p>
 <h2>Download</h2>
 <p>For Windows 10 and 11, 64-bit. Everything it needs is included, so you don't have to install Python or anything else.</p>
 <ul class="links">
-  <li><a class="button primary" href="https://github.com/BlindRyan/BlindRyan.github.io/releases/download/av-utility-v1.3/AV-Utility-Setup.exe">Download AV Utility 1.3 for Windows (setup.exe, 91 MB)</a></li>
+  <li><a class="button primary" href="https://github.com/BlindRyan/BlindRyan.github.io/releases/download/av-utility-v1.4/AV-Utility-Setup.exe">Download AV Utility 1.4 for Windows (setup.exe, 91 MB)</a></li>
 </ul>
 
 <h2>Install it</h2>
@@ -78,6 +80,7 @@ and everything done from the keyboard.</p>
 <h3>If you have an older version</h3>
 <p>This replaces Simple Accessible YouTube Downloader and the earlier zip version of AV Utility. Close the old program,
 run the new setup, then delete the old folder you unzipped. Your download folder and other settings carry over.</p>
+<p>If you installed version 1.3 with setup.exe, just run the new setup. It updates the version you have.</p>
 
 <h2>If downloads stop working</h2>
 <p>YouTube changes things from time to time. Open the <strong>Help</strong> menu and choose <strong>Update yt-dlp</strong>,
