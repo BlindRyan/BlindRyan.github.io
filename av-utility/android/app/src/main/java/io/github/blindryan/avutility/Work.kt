@@ -41,6 +41,17 @@ object Work {
     @Volatile var status = "Ready."
     var listener: (() -> Unit)? = null // the open screen, if any
 
+    /** The exact progress in words, or nothing when it isn't known. */
+    fun progressText(): String {
+        val percent = percent
+        val left = secondsLeft
+        return when {
+            !busy || percent < 0 -> ""
+            percent >= 100 || left <= 0 -> "$percent percent"
+            else -> "$percent percent, about ${spokenLength(left.toInt())} left"
+        }
+    }
+
     fun say(text: String) {
         status = text
         changed()
@@ -180,24 +191,20 @@ class WorkService : Service() {
         Work.say((if (made == 1) "MP3 saved." else "$made MP3 files saved.") + " Opening the folder.")
     }
 
-    /** Shows progress as it happens, but only speaks every 10 percent. */
+    /** Shows progress on the screen and in the notification. It isn't spoken. */
     private inner class Steps(private val doing: String, private val title: String) {
-        private var spoken = 0
-        private var spokenAt = 0L
+        private var noted = 0
 
         fun show(percent: Int, secondsLeft: Long) {
             Work.percent = percent
             Work.secondsLeft = secondsLeft
+            Work.status = doing
+            Work.changed()
             val step = percent / 10 * 10
-            val now = System.currentTimeMillis()
-            if (step > spoken && step < 100 && now - spokenAt > 1500) {
-                spoken = step
-                spokenAt = now
-                Work.say("$doing, $step percent")
+            if (step > noted && step < 100) {
+                noted = step
                 getSystemService(NotificationManager::class.java)
                     .notify(1, notification("$doing, $step percent: $title", true))
-            } else {
-                Work.changed()
             }
         }
     }
@@ -214,6 +221,6 @@ class WorkService : Service() {
             .setContentTitle("AV Utility").setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .apply { if (ongoing) setProgress(100, Work.percent.coerceAtLeast(0), Work.percent < 0) }
-            .setContentIntent(open).setOngoing(ongoing).setAutoCancel(!ongoing).build()
+            .setOnlyAlertOnce(true).setContentIntent(open).setOngoing(ongoing).setAutoCancel(!ongoing).build()
     }
 }

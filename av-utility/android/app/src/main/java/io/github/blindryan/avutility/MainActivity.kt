@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     lateinit var resultsHeading: TextView
     lateinit var resultsList: LinearLayout
     private lateinit var progress: ProgressBar
+    private lateinit var progressWords: TextView
     private lateinit var cancel: Button
     private lateinit var more: Button
 
@@ -79,10 +80,12 @@ class MainActivity : Activity() {
         add(status)
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
-            contentDescription = "Download progress"
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO // the words below say it
             visibility = View.GONE
         }
         add(progress)
+        progressWords = TextView(this).apply { textSize = 18f; visibility = View.GONE }
+        add(progressWords)
         cancel = button("Cancel download") { Work.cancel() }.apply { visibility = View.GONE }
         add(cancel)
         resultsHeading = TextView(this).apply {
@@ -154,6 +157,9 @@ class MainActivity : Activity() {
         progress.progress = Work.percent.coerceAtLeast(0)
         progress.visibility = if (Work.busy) View.VISIBLE else View.GONE
         cancel.visibility = progress.visibility
+        val words = Work.progressText()
+        if (progressWords.text.toString() != words) progressWords.text = words
+        progressWords.visibility = if (words.isEmpty()) View.GONE else View.VISIBLE
         if (Work.busy) {
             if (progressWindow == null && !hidden) {
                 // Only the window in front should speak.

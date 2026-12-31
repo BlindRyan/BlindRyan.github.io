@@ -41,9 +41,31 @@ if "--check-yt-dlp" in sys.argv:  # used by the updater to try a new version
 yt_dlp = updates.import_yt_dlp()
 
 APP_NAME = "AV Utility"
-APP_VERSION = "1.3"
+APP_VERSION = "1.4"
 MAC = sys.platform == "darwin"
 RESULTS_PER_PAGE = 20
+
+AUDIO_QUALITIES = [  # name, yt-dlp format
+    ("Standard, MPEG-4, about 128 kilobits", "bestaudio[ext=m4a][abr<=140]/bestaudio[ext=m4a]/bestaudio"),
+    ("Highest bit rate YouTube has, usually Opus, up to about 160 kilobits", "bestaudio"),
+    ("Smallest file, MPEG-4, about 48 kilobits", "bestaudio[ext=m4a][abr<80]/bestaudio[ext=m4a]/bestaudio"),
+]
+VIDEO_QUALITIES = [  # name, tallest picture
+    ("Best available", 100000),
+    ("Up to 1080p, full HD", 1080),
+    ("Up to 720p, HD", 720),
+    ("Up to 480p, smaller file", 480),
+    ("Up to 360p, smallest file", 360),
+]
+MP3_RATES = [128, 192, 256, 320]
+MP3_NOTES = {128: ", smallest file", 192: ", good for most music", 320: ", largest file"}
+
+
+def video_format(height, ffmpeg):
+    if not ffmpeg:  # picture and sound can't be joined, so take a ready-made file
+        return f"b[ext=mp4][height<={height}]/b[height<={height}]/b[ext=mp4]/b"
+    h = f"[height<={height}]"
+    return f"bv*[ext=mp4]{h}+ba[ext=m4a]/b[ext=mp4]{h}/bv*{h}+ba/b{h}/b"
 
 # --------------------------------------------------------------------------
 # Speech output (optional). Talks straight to JAWS / NVDA on Windows, and to
@@ -95,8 +117,13 @@ def settings_path():
 DEFAULT_SETTINGS = {
     "download_folder": os.path.join(os.path.expanduser("~"), "Downloads", "YouTube"),
     "format": 0,  # 0 = video, 1 = audio
-    "announce_progress": True,
+    "announce_progress": True,  # Windows
+    "speak_progress_mac": False,
+    "audio_quality": None,  # last choices, marked "last used" in the lists
+    "video_quality": None,
+    "mp3_rate": None,
 }
+PROGRESS_KEY = "speak_progress_mac" if MAC else "announce_progress"
 
 
 def load_settings():
@@ -209,6 +236,14 @@ class DownloadCancelled(Exception):
     pass
 
 
+def show_in_folder(path):
+    """Open the folder in Finder or File Explorer, with the file selected."""
+    if MAC:
+        subprocess.Popen(["open", "-R", path])
+    elif sys.platform == "win32":
+        subprocess.Popen(f'explorer /select,"{os.path.normpath(path)}"')
+
+
 def key(windows, mac):
     """Menu shortcut for this computer. "Ctrl" is shown as Command on a Mac."""
     return "\t" + (mac if MAC else windows)
@@ -236,10 +271,10 @@ HELP_TEXT = """Keyboard shortcuts
 Ctrl+L or Alt+S: Go to the search box.
 Enter in the search box: Search YouTube. You can also paste a YouTube link or playlist link and press Enter.
 Alt+R: Go to the results list.
-Enter on a result: Download it in the format chosen in the Format box.
+Enter on a result: Download it in the format chosen in the Format box. You then choose the quality.
 Ctrl+Shift+V on a result: Download it as video.
 Ctrl+Shift+A on a result: Download it as audio.
-Audio is saved as an MPEG-4 file (M4A). When it finishes you are asked whether to also make an MP3. Press Y for yes or N for no.
+When audio finishes you are asked whether to also make an MP3, and at which bit rate. The folder opens when the MP3 is saved.
 Ctrl+C on a result: Copy its link.
 Ctrl+B on a result: Open it in your web browser.
 Applications key or Shift+F10 on a result: Menu with all of these actions.
@@ -266,10 +301,10 @@ MAC_HELP_TEXT = """Keyboard shortcuts
 Command+L: Go to the search box.
 Return in the search box: Search YouTube. You can also paste a YouTube link or playlist link and press Return.
 Command+R: Go to the results list.
-Return on a result: Download it in the format chosen in the Format menu button.
+Return on a result: Download it in the format chosen in the Format menu button. You then choose the quality.
 Command+Shift+V on a result: Download it as video.
 Command+Shift+A on a result: Download it as audio.
-Audio is saved as an MPEG-4 file (M4A). When it finishes you are asked whether to also make an MP3. Press Return for yes, or move to the No button.
+When it finishes you are asked whether to also make an MP3, and at which bit rate. The folder opens when the MP3 is saved.
 Command+C on a result: Copy its link.
 Command+B on a result: Open it in your web browser.
 VO+Shift+M on a result: Menu with all of these actions.
@@ -279,7 +314,7 @@ Command+O: Choose download folder.
 Command+E: Open the download folder in Finder.
 Command+Period: Cancel the current download or MP3 conversion.
 Command+I: Speak the current status and download progress.
-Command+P: Turn spoken progress updates on or off.
+Command+P: Turn spoken progress updates on or off. They are off to begin with.
 Command+G: Go to the activity log.
 Command+Slash: This help.
 Command+Q: Quit.
@@ -308,6 +343,64 @@ class HelpDialog(wx.Dialog):
         text.SetInsertionPoint(0)
 
 
+class ChoiceDialog(wx.Dialog):
+    """A question with a list of answers. Return chooses, Escape closes."""
+
+    def __init__(self, parent, title, question, choices, selected):
+        super().__init__(parent, title=title)
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        label = wx.StaticText(self, label=question.replace("&", "&&"))
+        label.Wrap(460)
+        sizer.Add(label, 0, wx.ALL, 12)
+        self.list = wx.ListBox(self, choices=choices, style=wx.LB_SINGLE, size=(480, 130))
+        self.list.SetSelection(selected)
+        sizer.Add(self.list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12)
+        self.SetSizerAndFit(sizer)
+        self.CentreOnParent()
+        name_control(self.list, question)
+        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self.EndModal(wx.ID_OK))
+        self.list.SetFocus()
+
+
+class ProgressWindow(wx.Dialog):
+    """Shows how far a download or MP3 conversion has got."""
+
+    def __init__(self, parent, on_cancel, on_hide):
+        super().__init__(parent, title="Working")
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        self.what = wx.StaticText(self, label="", size=(460, -1), style=wx.ST_ELLIPSIZE_END)
+        self.gauge = wx.Gauge(self, range=100, size=(460, 24))
+        self.detail = wx.StaticText(self, label="", size=(460, -1))
+        for control in (self.what, self.gauge, self.detail):
+            sizer.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        hide = wx.Button(self, label="&Keep searching")
+        cancel = wx.Button(self, wx.ID_CANCEL, "&Cancel")
+        row.Add(hide, 0, wx.RIGHT, 12)
+        row.Add(cancel, 0)
+        sizer.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 12)
+        self.SetSizerAndFit(sizer)
+        self.CentreOnParent()
+        name_control(self.gauge, "Progress")
+        hide.Bind(wx.EVT_BUTTON, lambda e: on_hide())
+        cancel.Bind(wx.EVT_BUTTON, lambda e: on_cancel())
+        self.Bind(wx.EVT_CLOSE, lambda e: on_hide())
+        hide.SetFocus()
+
+    def show(self, heading, title, percent, detail):
+        if self.GetTitle() != heading:
+            self.SetTitle(heading)
+        if self.what.GetLabelText() != title:
+            self.what.SetLabelText(title)
+        if percent is None:
+            self.gauge.Pulse()
+        else:
+            self.gauge.SetValue(percent)
+        if self.detail.GetLabelText() != detail:
+            self.detail.SetLabelText(detail)
+
+
 # --------------------------------------------------------------------------
 # Main window
 # --------------------------------------------------------------------------
@@ -325,6 +418,8 @@ class MainFrame(wx.Frame):
         self.downloading = False  # True while downloading or converting
         self.modal_open = False
         self.convert_thread = None
+        self.progress_window = None
+        self.progress_heading = ("", "")
         self.mp3_candidates = []  # finished audio files to ask about
         self.cancel_flag = threading.Event()
         self.status_text = "Ready."
@@ -371,7 +466,7 @@ class MainFrame(wx.Frame):
         self.more_btn = wx.Button(p, label="Load &more results")
         self.more_btn.Disable()
         fmt_lbl = wx.StaticText(p, label="Forma&t:")
-        self.format_choice = wx.Choice(p, choices=["Video (MP4)", "Audio only (MPEG-4, M4A)"])
+        self.format_choice = wx.Choice(p, choices=["Video (MP4)", "Audio only"])
         self.format_choice.SetSelection(self.settings.get("format", 0))
         self.download_btn = wx.Button(p, label="&Download selected")
         row2.Add(self.more_btn, 0, wx.RIGHT, 12)
@@ -465,7 +560,7 @@ class MainFrame(wx.Frame):
         m_cancel = dl_menu.Append(wx.ID_ANY, "&Cancel current download" + key("Escape", "Ctrl+."))
         dl_menu.AppendSeparator()
         self.m_announce = dl_menu.AppendCheckItem(wx.ID_ANY, "Speak &progress updates\tCtrl+P")
-        self.m_announce.Check(self.settings.get("announce_progress", True))
+        self.m_announce.Check(self.settings.get(PROGRESS_KEY, not MAC))
         m_status = dl_menu.Append(wx.ID_ANY, "Speak current &status" + key("F2", "Ctrl+I"))
         mb.Append(dl_menu, "&Actions")
 
@@ -646,8 +741,11 @@ class MainFrame(wx.Frame):
             return
         if audio is None:
             audio = self.format_choice.GetSelection() == 1
+        fmt = self.choose_quality(audio)
+        if fmt is None:
+            return
         with self.queue_lock:
-            self.queue.append((r, audio))
+            self.queue.append((r, audio, fmt))
             waiting = len(self.queue)
         kind = "audio" if audio else "video"
         if self.downloading:
@@ -662,7 +760,7 @@ class MainFrame(wx.Frame):
                 self.downloading = False
                 self.cancel_btn.Disable()
                 return
-            r, audio = self.queue.pop(0)
+            r, audio, fmt = self.queue.pop(0)
         folder = self.settings["download_folder"]
         try:
             os.makedirs(folder, exist_ok=True)
@@ -677,20 +775,72 @@ class MainFrame(wx.Frame):
         self.last_spoken_percent = -1
         kind = "audio" if audio else "video"
         self.announce(f"Downloading {kind}: {r['title']}", True)
+        self.open_progress(f"Downloading {kind}", r["title"], "Contacting YouTube. This can take a few seconds.")
         threading.Thread(target=self._download_worker,
-                         args=(r, audio, folder), daemon=True).start()
+                         args=(r, audio, fmt, folder), daemon=True).start()
 
-    def _download_worker(self, r, audio, folder):
+    def choose(self, title, question, choices, last, default=0):
+        """Ask with a list. Returns the number chosen, or None."""
+        names = [n + (" (last used)" if i == last else "") for i, n in enumerate(choices)]
+        dlg = ChoiceDialog(self, title, question, names, default if last is None else last)
+        self.modal_open = True
+        try:
+            return dlg.list.GetSelection() if dlg.ShowModal() == wx.ID_OK else None
+        finally:
+            self.modal_open = False
+            dlg.Destroy()
+
+    def last_choice(self, key, choices):
+        last = self.settings.get(key)
+        return last if isinstance(last, int) and 0 <= last < len(choices) else None
+
+    def choose_quality(self, audio):
+        """Returns the yt-dlp format to use, or None if the person changed their mind."""
+        key, options = (("audio_quality", AUDIO_QUALITIES) if audio
+                        else ("video_quality", VIDEO_QUALITIES))
+        title = "Audio quality" if audio else "Video quality"
+        i = self.choose(title, f"Choose the {title.lower()}:", [n for n, _ in options],
+                        self.last_choice(key, options))
+        if i is None:
+            return None
+        self.settings[key] = i
+        save_settings(self.settings)
+        return options[i][1] if audio else video_format(options[i][1], self.ffmpeg)
+
+    # ---------------- progress window ----------------
+    def open_progress(self, heading, title, detail):
+        self.progress_heading = (heading, title)
+        if self.progress_window is None:
+            self.progress_window = ProgressWindow(self, self.on_cancel, self.close_progress)
+            self.progress_window.show(heading, title, None, detail)
+            self.progress_window.Show()
+        else:
+            self.progress_window.show(heading, title, None, detail)
+
+    def close_progress(self):
+        if self.progress_window:
+            self.progress_window.Destroy()
+            self.progress_window = None
+            self.Raise()
+            self.results_list.SetFocus()
+
+    def _download_worker(self, r, audio, fmt, folder):
+        parts = []  # a video usually comes in two parts, picture then sound
+
         def progress_hook(d):
             if self.cancel_flag.is_set():
                 raise DownloadCancelled()
             if d.get("status") == "downloading":
                 total = d.get("total_bytes") or d.get("total_bytes_estimate")
                 done = d.get("downloaded_bytes") or 0
+                name = d.get("filename")
+                if name not in parts:
+                    parts.append(name)
                 if total:
-                    wx.CallAfter(self._progress, int(done * 100 / total))
-            elif d.get("status") == "finished":
-                wx.CallAfter(self._progress, 100)
+                    percent = done * 100 / total
+                    if not audio:  # one count that only goes up
+                        percent = percent * 0.9 if len(parts) == 1 else 90 + percent / 10
+                    wx.CallAfter(self._progress, int(percent), d.get("eta"))
 
         def pp_hook(d):
             if d.get("status") == "started" and d.get("postprocessor") in (
@@ -708,14 +858,11 @@ class MainFrame(wx.Frame):
         if self.ffmpeg:
             opts["ffmpeg_location"] = self.ffmpeg
         if audio:
-            # The original MPEG-4 audio. MP3 is offered after the download.
-            opts["format"] = "bestaudio[ext=m4a]/bestaudio"
+            opts["format"] = fmt  # MP3 is offered after the download
         else:
+            opts["format"] = fmt
             if self.ffmpeg:
-                opts["format"] = "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b"
                 opts["merge_output_format"] = "mp4"
-            else:
-                opts["format"] = "b[ext=mp4]/b"
 
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
@@ -724,24 +871,43 @@ class MainFrame(wx.Frame):
             if audio:
                 files = (info or {}).get("requested_downloads") or []
                 path = files[0].get("filepath") if files else None
-            wx.CallAfter(self._download_done, r, None, path)
+                if path and path.endswith(".webm") and self.ffmpeg:
+                    path = self._opus_file(path)
+            wx.CallAfter(self._download_done, r, None, path, (info or {}).get("duration"))
         except Exception as e:
             if self.cancel_flag.is_set():
                 wx.CallAfter(self._download_done, r, "cancelled")
             else:
                 wx.CallAfter(self._download_done, r, clean_error(str(e)))
 
-    def _progress(self, percent):
+    def _opus_file(self, path):
+        """Put Opus audio in a file that music players recognise. The sound isn't changed."""
+        target = os.path.splitext(path)[0] + ".opus"
+        subprocess.run([self.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                        "-i", path, "-vn", "-c:a", "copy", target],
+                       check=True, stdin=subprocess.DEVNULL, capture_output=True,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        os.remove(path)
+        return target
+
+    def _progress(self, percent, seconds_left=None, doing="Downloading"):
+        if not self.downloading:
+            return
         percent = max(0, min(100, percent))
         self.gauge.SetValue(percent)
-        self.set_status(f"Downloading: {percent} percent")
+        text = f"{percent} percent"
+        if seconds_left:
+            text += f", about {spoken_duration(seconds_left)} left"
+        self.set_status(f"{doing}: {text}")
+        if self.progress_window:
+            self.progress_window.show(*self.progress_heading, percent, text)
         # Speak at every 25 percent so the screen reader isn't flooded.
         step = (percent // 25) * 25
         if self.m_announce.IsChecked() and step != self.last_spoken_percent and 0 < step < 100:
             self.last_spoken_percent = step
             speak(f"{step} percent")
 
-    def _download_done(self, r, error, audio_path=None):
+    def _download_done(self, r, error, audio_path=None, duration=None):
         if error == "cancelled":
             self.announce(f"Download cancelled: {r['title']}", True)
         elif error:
@@ -751,7 +917,7 @@ class MainFrame(wx.Frame):
             self.announce(f"Download complete: {r['title']}", True)
             wx.Bell()
             if audio_path and os.path.isfile(audio_path):
-                self.mp3_candidates.append((r["title"], audio_path))
+                self.mp3_candidates.append((r["title"], audio_path, duration))
         self.downloading = False
         with self.queue_lock:
             remaining = len(self.queue)
@@ -759,6 +925,7 @@ class MainFrame(wx.Frame):
             self.start_next_download()
         else:
             self.cancel_btn.Disable()
+            self.close_progress()
             self.ask_about_mp3()
 
     # ---------------- MP3 conversion ----------------
@@ -771,73 +938,81 @@ class MainFrame(wx.Frame):
             return
         files, self.mp3_candidates = self.mp3_candidates, []
         if not self.ffmpeg:
-            self.announce("Audio saved as MPEG-4. It can't be converted to MP3 because "
+            self.announce("Audio saved. It can't be converted to MP3 because "
                           "FFmpeg is missing. Install AV Utility again to fix this.")
             return
         if len(files) == 1:
-            question = (f"{files[0][0]} was saved as an MPEG-4 audio file. "
-                        "Do you want to convert it to MP3?")
+            question = f"{files[0][0]} is saved. Convert it to MP3?"
         else:
-            question = (f"{len(files)} audio files were saved as MPEG-4. "
-                        "Do you want to convert them all to MP3?")
+            question = f"{len(files)} audio files are saved. Convert them all to MP3?"
         if not self.IsActive():
             speak("Audio downloaded. Switch to AV Utility to choose "
                   "whether to convert it to MP3.")
             self.RequestUserAttention()
-        dlg = wx.MessageDialog(self, question + "\n\nThe original file is kept either way.",
-                               "Convert to MP3?",
-                               wx.YES_NO | wx.YES_DEFAULT | wx.ICON_QUESTION)
-        if self.run_modal(dlg) == wx.ID_YES:
-            self.start_conversion(files)
-        else:
-            self.announce("Kept as MPEG-4 audio.", True)
+        choices = [f"Yes, {n} kilobits{MP3_NOTES.get(n, '')}" for n in MP3_RATES]
+        i = self.choose("Convert to MP3?", question, choices + ["No, keep the original only"],
+                        self.last_choice("mp3_rate", MP3_RATES), MP3_RATES.index(192))
+        if i is None or i >= len(MP3_RATES):
+            self.announce("Kept the original audio.", True)
+            return
+        self.settings["mp3_rate"] = i
+        save_settings(self.settings)
+        self.start_conversion(files, MP3_RATES[i])
 
-    def start_conversion(self, files):
+    def start_conversion(self, files, rate=192):
         self.downloading = True
         self.cancel_flag.clear()
         self.cancel_btn.Enable()
         self.gauge.SetValue(0)
+        self.last_spoken_percent = -1
         self.announce("Converting to MP3...", True)
+        self.open_progress(f"Converting to MP3, {rate} kilobits", files[0][0], "")
         self.convert_thread = threading.Thread(target=self._convert_worker,
-                                               args=(files,), daemon=True)
+                                               args=(files, rate), daemon=True)
         self.convert_thread.start()
 
-    def _convert_worker(self, files):
+    def _convert_worker(self, files, rate):
         made, failed = [], []
-        for i, (title, path) in enumerate(files):
+        for i, (title, path, duration) in enumerate(files):
             if self.cancel_flag.is_set():
                 break
+
+            def progress(percent, i=i):
+                wx.CallAfter(self._progress, (i * 100 + percent) // len(files), None, "Converting")
+
             try:
-                target = self._convert_one(path)
+                target = self._convert_one(path, rate, duration, progress)
                 if target:
                     made.append(target)
             except Exception as e:
                 failed.append((title, str(e)))
-            wx.CallAfter(self.gauge.SetValue, int((i + 1) * 100 / len(files)))
         wx.CallAfter(self._convert_done, made, failed, self.cancel_flag.is_set())
 
-    def _convert_one(self, path):
+    def _convert_one(self, path, rate=192, duration=None, progress=None):
         """Convert one file. Returns the MP3 path, or None if cancelled."""
         target = free_mp3_path(path)
         temp = target + ".part"
         proc = subprocess.Popen(
             [self.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-             "-i", path, "-vn", "-c:a", "libmp3lame", "-b:a", "192k", "-f", "mp3", temp],
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+             "-progress", "pipe:1", "-i", path, "-vn", "-c:a", "libmp3lame",
+             "-b:a", f"{rate}k", "-f", "mp3", temp],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, encoding="utf-8", errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         try:
-            while True:
-                try:
-                    err = proc.communicate(timeout=0.3)[1]
-                    break
-                except subprocess.TimeoutExpired:
-                    if self.cancel_flag.is_set():
-                        proc.kill()
-                        proc.communicate()
-                        return None
-            if proc.returncode != 0:
-                lines = err.decode("utf-8", "replace").strip().splitlines()
-                raise RuntimeError(lines[-1][:200] if lines else "FFmpeg stopped with an error.")
+            message = ""
+            for line in proc.stdout:  # FFmpeg reports about twice a second
+                if self.cancel_flag.is_set():
+                    proc.kill()
+                    proc.wait()
+                    return None
+                name, _, value = line.strip().partition("=")
+                if name == "out_time_us" and value.isdigit() and duration and progress:
+                    progress(min(100, int(int(value) / 10000 / duration)))
+                elif not re.fullmatch(r"\w+=.*", line.strip()) and line.strip():
+                    message = line.strip()
+            if proc.wait() != 0:
+                raise RuntimeError(message[:200] or "FFmpeg stopped with an error.")
             os.replace(temp, target)
             return target
         finally:
@@ -853,21 +1028,25 @@ class MainFrame(wx.Frame):
         for path in made:
             self.log(f"Saved {path}")
         if cancelled:
-            text = "MP3 conversion cancelled. The MPEG-4 audio is still saved."
+            text = "MP3 conversion cancelled. The original audio is still saved."
         elif failed and len(failed) == 1 and not made:
-            text = f"MP3 conversion failed. {failed[0][1]} The MPEG-4 audio is still saved."
+            text = f"MP3 conversion failed. {failed[0][1]} The original audio is still saved."
         elif failed:
             text = (f"{len(made)} converted to MP3, {len(failed)} failed. "
                     "Details are in the activity log.")
         elif len(made) == 1:
-            text = f"MP3 saved: {os.path.basename(made[0])}"
+            text = f"MP3 saved: {os.path.basename(made[0])}. Opening the folder."
         else:
-            text = f"{len(made)} MP3 files saved."
+            text = f"{len(made)} MP3 files saved. Opening the folder."
         self.announce(text, True)
+        self.close_progress()
         if made:
             wx.Bell()
         self.downloading = False
         self.start_next_download()  # anything queued while converting
+        if made and not cancelled and not self.downloading:
+            # Leave time to hear that it's saved before the folder comes up.
+            wx.CallLater(2000, show_in_folder, made[-1])
         self.ask_about_mp3()
 
     def run_modal(self, dlg):
@@ -917,7 +1096,7 @@ class MainFrame(wx.Frame):
 
     def on_toggle_announce(self, event=None):
         on = self.m_announce.IsChecked()
-        self.settings["announce_progress"] = on
+        self.settings[PROGRESS_KEY] = on
         save_settings(self.settings)
         speak("Progress updates on." if on else "Progress updates off.", True)
 

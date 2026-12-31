@@ -13,14 +13,17 @@ class Y:
     def extract_info(s,u,download):
         secs,name=u.split('|'); p=os.path.join(out,name+'.m4a')
         subprocess.run([S.find_ffmpeg(),'-loglevel','error','-y','-f','lavfi','-i','sine=440','-t',secs,'-c:a','aac',p],check=True)
-        return {'requested_downloads':[{'filepath':p}]}
+        return {'requested_downloads':[{'filepath':p}],'duration':int(secs)}
 S.yt_dlp.YoutubeDL=Y
-class D:
-    def __init__(s,p,m,t,st): asked.append(m)
-    def ShowModal(s): return answers.pop(0)
-    def Destroy(s): pass
+opened=[]; S.show_in_folder=opened.append
+real_choose=S.MainFrame.choose; mp3_choices=[]
+def choose(self,title,question,choices,last,default=0):
+    if 'MP3' not in title: return 0
+    asked.append(question); mp3_choices[:]=choices
+    return answers.pop(0)
+S.MainFrame.choose=choose
+YES=1; NO=4
 app=wx.App(False); f=S.MainFrame(); f.Show()
-real=wx.MessageDialog; S.wx.MessageDialog=D
 f.settings['download_folder']=out
 def dl(*items,audio=True):
     f.results=[dict(title=n,channel='c',duration=1,views=1,live=False,url=f'{s}|{n}') for s,n in items]
@@ -28,13 +31,29 @@ def dl(*items,audio=True):
     for i in range(len(items)): f.results_list.SetSelection(i); f.download_selected(audio)
 idle=lambda: not f.downloading and not f.queue and not f.mp3_candidates
 def steps():
-    answers[:]=[wx.ID_YES]; dl((2,'one')); yield (idle); assert sorted(os.listdir(out))==['one.m4a','one.mp3'] and len(asked)==1,(os.listdir(out),asked)
-    asked.clear(); answers[:]=[wx.ID_YES]; dl((2,'one')); yield (idle); assert 'one (2).mp3' in os.listdir(out)
-    asked.clear(); answers[:]=[wx.ID_NO]; dl((1,'keep')); yield (idle); assert not os.path.exists(out+'/keep.mp3') and len(asked)==1
-    asked.clear(); answers[:]=[wx.ID_YES]; dl((1,'a'),(1,'b'),(1,'c')); yield (idle); assert len(asked)==1 and '3 MP3' in spoken[-1],(asked,spoken[-1])
+    answers[:]=[YES]; dl((2,'one')); yield (idle); assert sorted(os.listdir(out))==['one.m4a','one.mp3'] and len(asked)==1,(os.listdir(out),asked)
+    seen=[]; real_show=S.ProgressWindow.show
+    S.ProgressWindow.show=lambda w,*a:(seen.append(a),real_show(w,*a))
+    t=time.time(); yield (lambda: time.time()-t>2.5); assert opened and opened[0].endswith('one.mp3'),opened
+    assert len(mp3_choices)==5 and f.progress_window is None
+    asked.clear(); answers[:]=[YES]; dl((2,'one')); yield (idle); assert 'one (2).mp3' in os.listdir(out)
+    asked.clear(); answers[:]=[NO]; dl((1,'keep')); yield (idle); assert not os.path.exists(out+'/keep.mp3') and len(asked)==1
+    asked.clear(); answers[:]=[YES]; dl((1,'a'),(1,'b'),(1,'c')); yield (idle); assert len(asked)==1 and '3 MP3' in spoken[-1],(asked,spoken[-1])
     asked.clear(); dl((1,'vid'),audio=False); yield (idle); assert not asked
-    answers[:]=[wx.ID_YES]; dl((2400,'long')); yield (lambda: 'Converting to MP3...'==spoken[-1]); t=time.time(); yield (lambda: time.time()-t>.4); f.on_cancel(); yield (idle); assert [x for x in os.listdir(out) if x.startswith('long')]==['long.m4a'] and 'cancelled' in spoken[-1],spoken[-1]
-    f.ffmpeg_ok=f.ffmpeg; f.ffmpeg=sys.executable; answers[:]=[wx.ID_YES]; dl((1,'bad')); yield (idle); assert 'failed' in spoken[-1]
+    seen.clear(); answers[:]=[3]; dl((1500,'big')); yield (idle)
+    assert 55e6<os.path.getsize(out+'/big.mp3')<65e6 and any('320' in a[0] and a[2] and 0<a[2]<100 for a in seen),(os.path.getsize(out+'/big.mp3'),seen[-5:])
+    assert not S.MAC or not [x for x in spoken if x.endswith(' percent')],spoken
+    answers[:]=[YES]; dl((2400,'long')); yield (lambda: 'Converting to MP3...'==spoken[-1]); t=time.time(); yield (lambda: time.time()-t>.4); f.on_cancel(); yield (idle); assert [x for x in os.listdir(out) if x.startswith('long')]==['long.m4a'] and 'cancelled' in spoken[-1],spoken[-1]
+    f.ffmpeg_ok=f.ffmpeg; f.ffmpeg=sys.executable; answers[:]=[YES]; dl((1,'bad')); yield (idle); assert 'failed' in spoken[-1]
+    f.ffmpeg=f.ffmpeg_ok; got={}
+    def answer():
+        d=[w for w in wx.GetTopLevelWindows() if isinstance(w,S.ChoiceDialog)][0]
+        got['items']=d.list.GetStrings(); got['focus']=wx.Window.FindFocus()
+        if S.MAC: got['label']=str(S.mac_support.native(d.list).accessibilityLabel())
+        d.list.SetSelection(2); d.EndModal(wx.ID_OK)
+    wx.CallLater(1500,answer)
+    assert real_choose(f,'Audio quality','Choose:',['a','b','c'],1)==2
+    assert got['items']==['a','b (last used)','c'] and got.get('label','Choose:')=='Choose:',got
     f.ffmpeg=None; asked.clear(); dl((1,'nof')); yield (idle); assert not asked and 'missing' in spoken[-1]
 
 run=steps(); waiting=None

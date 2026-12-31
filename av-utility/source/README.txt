@@ -31,12 +31,13 @@ Focus moves to the results list and the number of results is spoken.
 Each result reads as: title, channel, length, views.
 
 Press Enter on a result to download it. The Format box (Alt+T) decides
-whether Enter gets video (MP4) or audio only (MPEG-4, saved as an .m4a file).
+whether Enter gets video (MP4) or audio only . You then
+choose the quality.
 You can also press Ctrl+Shift+V for video or Ctrl+Shift+A for audio
 without changing the Format box.
 
 When an audio download finishes, you are asked whether to convert it to MP3.
-Press Y for yes or N for no. The original MPEG-4 file is kept either way, and
+You also choose the bit rate. The original file is kept either way, and
 the MP3 is saved beside it. If you queue several audio downloads, you are
 asked once, after the last one finishes.
 

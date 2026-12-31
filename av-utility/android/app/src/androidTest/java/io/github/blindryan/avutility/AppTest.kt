@@ -147,7 +147,7 @@ class AppTest {
             waitFor("quality", 10) { "Video quality" in it }
             press("Up to 720p")
             waitFor("start", 15) { "Downloading video: Test clip" in it && "Contacting YouTube" in it }
-            val middle = waitFor("progress", 60) { Regex("Downloading, [2-6]0 percent").containsMatchIn(it) }
+            val middle = waitFor("progress", 60) { Regex("Downloading \\| [2-6]\\d percent, about").containsMatchIn(it) }
             assertTrue(middle, "Keep searching" in middle && "Cancel" in middle)
             val end = waitFor("complete", 60) { "Download complete" in it && "Open folder" in it }
             assertTrue(end, "Test clip" in end)
@@ -165,7 +165,7 @@ class AppTest {
             Work.changed()
             waitFor("question", 30) { "Convert it to MP3?" in it && "320" in it }
             press("256 kilobits")
-            waitFor("converting", 60) { "256" in it && Regex("Converting, \\d0 percent").containsMatchIn(it) }
+            waitFor("converting", 60) { "256" in it && Regex("Converting \\| [1-9]\\d percent").containsMatchIn(it) }
             waitFor("saved", 120) { "MP3 saved. Opening the folder." in it }
             waitFor("folder", 30) { "documentsui" in it.substringBefore("]") && "$name.mp3" in it }
             ui.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
