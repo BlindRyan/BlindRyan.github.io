@@ -73,7 +73,7 @@ jobs:
             $h = $p.Handle
             $done = $p.WaitForExit(300000)
             Get-Process | Where-Object MainWindowTitle | Select-Object Name, MainWindowTitle | Format-Table | Out-String
-            Get-Content report.json, report.json.stuck
+            Get-Content report.json, report.json.stuck -ErrorAction Continue
             if (-not $done -or $p.ExitCode) { throw "The self-test failed: finished $done, code $($p.ExitCode)" }
             Remove-Item report.json*
           }

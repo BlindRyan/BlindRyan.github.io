@@ -22,6 +22,15 @@ import sys
 import threading
 import webbrowser
 
+if "--self-test" in sys.argv:  # write startup errors to the report
+    def _report_crash(kind, error, trace):
+        import traceback
+        with open(sys.argv[-1], "w", encoding="utf-8") as f:
+            traceback.print_exception(kind, error, trace, file=f)
+        os._exit(1)
+
+    sys.excepthook = _report_crash
+
 import wx
 
 import updates
