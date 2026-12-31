@@ -7,6 +7,8 @@ The website for BlindRyan's free, accessible tools: https://blindryan.github.io
 - **Level Guide for REAPER**: hear your recording level through your screen reader
 - **Accessible Guitar and Bass Tuner for REAPER**: a tuner that speaks which string you played,
   how many cents flat or sharp it is, and when it's in tune.
+- **AV Utility** (formerly Simple Accessible YouTube Downloader): search YouTube, download video or audio,
+  and convert audio to MP3, with JAWS and NVDA.
 - **MP3 Video Maker**: turn a song into an MP4 video for YouTube, with screen-reader-friendly picture ideas.
   Source code in `mp3-video-maker/`.
 
