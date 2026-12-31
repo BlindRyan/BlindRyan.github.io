@@ -1,0 +1,29 @@
+name: Publish a tested AV Utility installer
+
+# Copies one file from a test release to the public release, unchanged, once
+# it has been tried on a real computer or phone.
+on:
+  workflow_dispatch:
+    inputs:
+      version: {description: 'Version, such as 1.3', required: true}
+      file: {description: 'File name, such as AV-Utility-Setup.exe', required: true}
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          FILE: ${{ inputs.file }}
+        run: |
+          tag="av-utility-v$VERSION"
+          gh release download "$tag-test" --pattern "$FILE" --dir files
+          sha256sum "files/$FILE"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" \
+            --title "AV Utility $VERSION" --notes "Install steps: https://blindryan.github.io/av-utility.html"
+          gh release upload "$tag" "files/$FILE" --clobber
