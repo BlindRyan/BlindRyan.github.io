@@ -1,0 +1,59 @@
+name: Build AV Utility for Android
+
+on:
+  push:
+    branches: [main, av-utility-installers]
+    paths: ['av-utility/android/**', '.github/workflows/av-utility-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: av-utility/android
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.11.1'}
+      - name: Build the phone app
+        run: |
+          gradle --no-daemon -q assembleRelease
+          mkdir -p out && cp app/build/outputs/apk/release/app-release.apk out/AV-Utility-Android.apk
+          ls -l out; unzip -l out/AV-Utility-Android.apk | grep '\.so'
+      - name: Build the test version
+        run: gradle --no-daemon -q -Pabi=x86_64 assembleDebug assembleDebugAndroidTest
+      - name: Allow the emulator to run at full speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on an Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          working-directory: av-utility/android
+          script: bash test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: android-test, path: av-utility/android/test-out/}
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          tag="av-utility-v$version"; title="AV Utility $version"; kind=--latest=false
+          if [ "$GITHUB_REF_NAME" != main ]; then
+            tag="$tag-test"; title="$title (test version)"; kind=--prerelease
+          fi
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" $kind \
+            --target "$GITHUB_SHA" --title "$title" --notes "AV Utility" || sleep 5
+          gh release upload "$tag" out/AV-Utility-Android.apk --clobber
