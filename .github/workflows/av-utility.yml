@@ -21,8 +21,8 @@ jobs:
       matrix:
         include:
           - {name: Windows, os: windows-latest}
-          - {name: Mac, os: macos-15}
-    name: Build for ${{ matrix.name }}
+          - {name: Mac, os: macos-26}
+    name: Build and check for ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -52,27 +52,10 @@ jobs:
           name: ${{ matrix.name }}
           path: av-utility/source/out/*
           if-no-files-found: error
-
-  check:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {name: Windows, os: windows-latest}
-          - {name: Mac, os: macos-15}
-          - {name: Mac, os: macos-26}
-    name: Install and check on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    defaults:
-      run: {shell: bash, working-directory: .}
-    steps:
-      - uses: actions/download-artifact@v4
-        with: {name: '${{ matrix.name }}'}
       - name: Install on Windows and check
         if: runner.os == 'Windows'
         shell: pwsh
+        working-directory: av-utility/source/out
         run: |
           $p = Start-Process .\AV-Utility-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/TASKS=desktopicon' -Wait -PassThru
           if ($p.ExitCode) { throw "Setup failed $($p.ExitCode)" }
@@ -88,6 +71,7 @@ jobs:
           }
       - name: Install on Mac and check
         if: runner.os == 'macOS'
+        working-directory: av-utility/source/out
         run: |
           sudo installer -pkg AV-Utility-Mac.pkg -target /
           app="/Applications/AV Utility.app"
@@ -100,26 +84,17 @@ jobs:
             test $code = 0
           done
           open "$app"; sleep 10; pgrep -fl "AV Utility"
-
-  release:
-    needs: check
-    runs-on: ubuntu-latest
-    defaults:
-      run: {shell: bash, working-directory: .}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {path: files, merge-multiple: true}
-      - name: Publish
+      - name: Publish the installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -n 's/^APP_VERSION = "\(.*\)".*/\1/p' av-utility/source/av_utility.py)
-          tag="av-utility-v$version"; title="AV Utility $version"; extra=()
+          version=$(sed -n 's/^APP_VERSION = "\(.*\)".*/\1/p' av_utility.py | tr -d '\r')
+          tag="av-utility-v$version"; title="AV Utility $version"; kind=--latest=false
           if [ "$GITHUB_REF_NAME" != main ]; then
-            tag="$tag-test"; title="$title (test version)"; extra=(--prerelease)
+            tag="$tag-test"; title="$title (test version)"; kind=--prerelease
           fi
-          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" files/AV-Utility-Setup.exe files/AV-Utility-Mac.pkg \
-            --target "$GITHUB_SHA" --title "$title" "${extra[@]}" \
-            --notes "Windows: AV-Utility-Setup.exe. Mac with Apple silicon: AV-Utility-Mac.pkg."
+          # Windows and Mac each add their own file, whichever finishes first.
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" $kind \
+            --target "$GITHUB_SHA" --title "$title" \
+            --notes "Windows: AV-Utility-Setup.exe. Mac with Apple silicon: AV-Utility-Mac.pkg." || sleep 5
+          gh release upload "$tag" out/AV-Utility-* --clobber
