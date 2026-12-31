@@ -25,7 +25,6 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
-import com.yausername.youtubedl_android.YoutubeDL
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -277,7 +276,7 @@ class MainActivity : Activity() {
         when (item.itemId) {
             1 -> if (Work.busy) Work.say("Wait for the download to finish first.") else prepare(true)
             2 -> thread {
-                val version = try { YoutubeDL.getInstance().versionName(this) } catch (e: Throwable) { null }
+                val version = try { Engine.version(this) } catch (e: Throwable) { null }
                 runOnUiThread { about(version ?: "not known yet") }
             }
             else -> return super.onOptionsItemSelected(item)

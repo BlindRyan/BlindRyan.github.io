@@ -32,10 +32,20 @@ class AppTest {
     }
 
     @Test fun updatesYtDlp() {
+        note("yt-dlp in the app: ${Engine.version(context)}")
         Engine.updateIfOld(context, force = true)
-        val out = YoutubeDL.getInstance().execute(YoutubeDLRequest(listOf<String>()).apply { addOption("--version") }).out
-        note("yt-dlp ${out.trim()}")
-        assertTrue(out.trim(), out.trim() >= "2026.12")
+        val version = Engine.version(context)
+        note("yt-dlp after update: $version")
+        assertTrue(version, version >= "2026.12")
+        // The verbose header lists the YouTube helper parts that were found.
+        val header = try {
+            val request = YoutubeDLRequest("ytsearch1:big buck bunny").apply { addOption("-v"); addOption("--skip-download") }
+            YoutubeDL.getInstance().execute(request).let { it.out + it.err }
+        } catch (e: Throwable) { e.message.orEmpty() }
+        header.lines().filter { "Python" in it || "JS runtimes" in it || "libraries" in it || "ERROR" in it || "ejs" in it }
+            .forEach { note(it.take(300)) }
+        assertTrue("helper scripts", "yt_dlp_ejs" in header)
+        assertTrue("QuickJS", Regex("JS runtimes: .*quickjs").containsMatchIn(header))
         // YouTube may turn away GitHub's computers, so this part is only noted.
         try {
             val found = Engine.search(context, "big buck bunny", 3)

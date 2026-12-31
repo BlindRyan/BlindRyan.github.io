@@ -61,9 +61,16 @@ object Engine {
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         val week = TimeUnit.DAYS.toMillis(7)
         if (!force && System.currentTimeMillis() - prefs.getLong("updated", 0) < week) return false
-        YoutubeDL.getInstance().updateYoutubeDL(context.applicationContext, YoutubeDL.UpdateChannel.STABLE)
+        Updater.update(context)
         prefs.edit().putLong("updated", System.currentTimeMillis()).apply()
         return true
+    }
+
+    fun version(context: Context): String {
+        start(context)
+        val request = YoutubeDLRequest(emptyList<String>())
+        request.addOption("--version")
+        return YoutubeDL.getInstance().execute(request).out.trim()
     }
 
     fun isLink(text: String) =
