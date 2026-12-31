@@ -31,7 +31,7 @@ Focus moves to the results list and the number of results is spoken.
 Each result reads as: title, channel, length, views.
 
 Press Enter on a result to download it. The Format box (Alt+T) decides
-whether Enter gets video (MP4) or audio only . You then
+whether Enter gets video (MP4) or audio only. You then
 choose the quality.
 You can also press Ctrl+Shift+V for video or Ctrl+Shift+A for audio
 without changing the Format box.
