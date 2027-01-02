@@ -13,9 +13,10 @@ import threading
 import wx
 
 import library
+import reader
 
 APP_NAME = "Song PDF Search"
-APP_VERSION = "1.0"
+APP_VERSION = "1.1"
 MAC = sys.platform == "darwin"
 WILDCARD = f"Saved song library (*{library.LIBRARY_EXT})|*{library.LIBRARY_EXT}"
 
@@ -59,7 +60,8 @@ def open_file(path):
 
 HELP_TEXT = """{C}+F: Go to the search box. Type part of a title or artist, in any order.
 Down Arrow or {E} in the search box: Go to the list of songs.
-{E} on a song: Open its PDF.
+{E} on a song: Read it, as plain text you can arrow through. Escape goes back to the list.
+{C}+{E} on a song: Open the PDF itself in your usual PDF program.
 Escape: Clear the search and show every song.
 {C}+N: Add a song. Choose one or more PDF files.
 {C}+Shift+N: Add every PDF in a folder. Songs you already have are skipped.
@@ -67,6 +69,9 @@ Escape: Clear the search and show every song.
 {C}+S: Save all your songs as one file, to use on another computer.
 {C}+O: Load songs from a file saved that way.
 {H}: This help.
+
+If a PDF is only a picture, its text is recognised for you. That takes a few
+seconds the first time, and can have mistakes, mostly in the chords.
 
 Your songs are copied into the app, so you can move or delete the originals.
 Removed songs are kept in a folder called Removed songs, beside your songs.
@@ -98,12 +103,50 @@ class SongDialog(wx.Dialog):
         return box
 
 
+class ReaderWindow(wx.Dialog):
+    """A song as plain text."""
+
+    def __init__(self, parent, title, text, recognised):
+        super().__init__(parent, title=title, size=(820, 680),
+                         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.MAXIMIZE_BOX)
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        # Lines aren't wrapped, so chords stay above their words.
+        self.text = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP)
+        self.text.SetFont(wx.Font(wx.FontInfo(13).Family(wx.FONTFAMILY_TELETYPE)))
+        sizer.Add(self.text, 1, wx.EXPAND | wx.ALL, 8)
+        if recognised:
+            sizer.Add(wx.StaticText(self, label="This text was recognised from a picture, so it may have mistakes."),
+                      0, wx.LEFT | wx.RIGHT, 8)
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        pdf = wx.Button(self, label="Open the &PDF")
+        pdf.Bind(wx.EVT_BUTTON, lambda e: parent.on_open_pdf())
+        row.Add(pdf, 0, wx.RIGHT, 8)
+        row.Add(wx.Button(self, wx.ID_CANCEL, "&Close"))
+        sizer.Add(row, 0, wx.ALL, 8)
+        self.SetSizer(sizer)
+        self.CentreOnParent()
+        name_control(self.text, title)
+        self.Bind(wx.EVT_CHAR_HOOK, self.on_key)
+        self.text.SetInsertionPoint(0)
+        self.text.SetFocus()
+
+    def on_key(self, event):
+        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and event.ControlDown():
+            self.GetParent().on_open_pdf()
+        elif event.GetKeyCode() == wx.WXK_ESCAPE:
+            self.EndModal(wx.ID_CANCEL)
+        else:
+            event.Skip()
+
+
 class MainFrame(wx.Frame):
     def __init__(self, folder=None):
         super().__init__(None, title=APP_NAME, size=(760, 620))
         self.library = library.Library(folder or os.path.join(library.data_folder(), "Songs"))
         self.shown = []
         self.busy = False
+        self.reading = False
+        self.reader_window = None
         self.cancel = threading.Event()
 
         p = wx.Panel(self)
@@ -115,7 +158,7 @@ class MainFrame(wx.Frame):
         self.list = wx.ListBox(p, style=wx.LB_SINGLE)
         main.Add(self.list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        for label, handler in (("Open &PDF", self.on_open), ("Add a so&ng...", self.on_add)):
+        for label, handler in (("&Read song", self.on_open), ("Open &PDF", self.on_open_pdf), ("Add a so&ng...", self.on_add)):
             b = wx.Button(p, label=label)
             b.Bind(wx.EVT_BUTTON, handler)
             row.Add(b, 0, wx.RIGHT, 8)
@@ -175,7 +218,8 @@ class MainFrame(wx.Frame):
                 ("Select All", "A", "SelectAll"))])
         menu("S&ong", [
             ("Go to &search\tCtrl+F", lambda e: self.go_to_search()),
-            ("&Open PDF" + ("" if MAC else "\tCtrl+Enter"), self.on_open),
+            ("&Read song", self.on_open),
+            ("&Open PDF\tCtrl+Enter", self.on_open_pdf),
             ("&Remove from list..." + ("\tCtrl+Back" if MAC else ""), self.on_remove),
         ])
         menu("&Help", [
@@ -225,7 +269,10 @@ class MainFrame(wx.Frame):
         elif focus is self.search_box and code == wx.WXK_DOWN:
             self.go_to_list()
         elif focus is self.list and code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
-            self.on_open()
+            if event.ControlDown():
+                self.on_open_pdf()
+            else:
+                self.on_open()
         elif focus is self.list and code == wx.WXK_DELETE:
             self.on_remove()
         else:
@@ -236,6 +283,50 @@ class MainFrame(wx.Frame):
         return self.shown[i] if 0 <= i < len(self.shown) else None
 
     def on_open(self, event=None):
+        """Read the song as text, whatever kind of PDF it is."""
+        song = self.selected()
+        if not song:
+            speak("Choose a song first.", True)
+            return
+        if self.reading:
+            speak("Still getting the last song ready.", True)
+            return
+        self.reading = True
+        path, folder = self.library.path(song), self.library.text_folder
+
+        def picture():
+            wx.CallAfter(speak, "This PDF is a picture. Recognising the text.", True)
+            wx.CallAfter(self.status.SetLabel, "Recognising the text.")
+
+        def run():
+            text = problem = None
+            recognised = False
+            try:
+                text, recognised = reader.read(path, folder, picture)
+            except Exception as e:
+                problem = str(e) or type(e).__name__
+            wx.CallAfter(self.show_song, song, text, recognised, problem)
+
+        threading.Thread(target=run, daemon=True).start()
+
+    def show_song(self, song, text, recognised, problem):
+        self.reading = False
+        if not self.busy:
+            self.status.SetLabel(self.result_text())
+        if not text:
+            why = f"The text could not be read. {problem}" if problem else "No text was found in this PDF."
+            with wx.MessageDialog(self, why + " Open the PDF instead?", song.label(),
+                                  wx.YES_NO | wx.YES_DEFAULT) as dlg:
+                if dlg.ShowModal() == wx.ID_YES:
+                    self.on_open_pdf()
+            return
+        self.reader_window = ReaderWindow(self, song.label(), text, recognised)
+        self.reader_window.ShowModal()
+        self.reader_window.Destroy()
+        self.reader_window = None
+        self.list.SetFocus()
+
+    def on_open_pdf(self, event=None):
         song = self.selected()
         if not song:
             speak("Choose a song first.", True)

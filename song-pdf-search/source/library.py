@@ -95,6 +95,11 @@ class Library:
     def path(self, song):
         return os.path.join(self.folder, song.filename)
 
+    @property
+    def text_folder(self):
+        """Where text recognised from pictures is kept."""
+        return os.path.join(os.path.dirname(self.folder), "Recognised text")
+
     def _free(self, name):
         stem, n = name[:-4], 2
         while os.path.exists(os.path.join(self.folder, name)):

@@ -3,3 +3,12 @@ accessible_output2; sys_platform == "win32"
 pyobjc-framework-Cocoa; sys_platform == "darwin"
 pyinstaller
 pillow
+pypdfium2
+pyobjc-framework-Vision; sys_platform == "darwin"
+winrt-runtime; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Foundation.Collections; sys_platform == "win32"
+winrt-Windows.Globalization; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging; sys_platform == "win32"
+winrt-Windows.Media.Ocr; sys_platform == "win32"
+winrt-Windows.Storage.Streams; sys_platform == "win32"

@@ -10,6 +10,50 @@ import traceback
 import wx
 
 
+def squash(text):
+    return " ".join(text.split())
+
+
+LINES = [("Made Up Song", 720), ("Verse 1", 660), ("C      G", 640), ("Walking by the river", 625)]
+
+
+def text_pdf(folder, turn):
+    """A small PDF with real text, stored sideways if turn isn't 0."""
+    # Text is placed so that it looks upright once the page is turned.
+    place = {0: "1 0 0 1 72 {0}", 90: "0 1 -1 0 {1} 72", 180: "-1 0 0 -1 540 {1}", 270: "0 -1 1 0 {0} 540"}[turn]
+    size = "612 792" if turn in (0, 180) else "792 612"
+    stream = "BT /F1 12 Tf " + " ".join(f"{place.format(y, 792 - y)} Tm ({t}) Tj" for t, y in LINES) + " ET"
+    parts = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {size}] /Rotate {turn} /Contents 4 0 R "
+             "/Resources << /Font << /F1 5 0 R >> >> >>",
+             f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream",
+             "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>"]
+    data, places = "%PDF-1.4\n", []
+    for i, part in enumerate(parts, 1):
+        places.append(len(data))
+        data += f"{i} 0 obj\n{part}\nendobj\n"
+    xref = len(data)
+    data += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + "".join(f"{p:010} 00000 n \n" for p in places)
+    data += f"trailer << /Size {len(parts) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+    path = os.path.join(folder, f"turn{turn}.pdf")
+    with open(path, "w", newline="") as f:
+        f.write(data)
+    return path
+
+
+def picture_pdf(folder):
+    """A PDF that is only a picture of a page, like a scan."""
+    from PIL import Image, ImageDraw, ImageFont
+    page = Image.new("RGB", (1700, 2200), "white")
+    draw, font = ImageDraw.Draw(page), ImageFont.load_default(size=44)
+    for i, line in enumerate(("Made Up Song", "", "Verse 1", "C                    G7", "Walking by the river",
+                              "Am                   F", "Singing with the rain")):
+        draw.text((180, 200 + i * 70), line, fill="black", font=font)
+    path = os.path.join(folder, "picture.pdf")
+    page.save(path, resolution=200)
+    return path
+
+
 def run(report_path):
     import __main__ as app_module
     if not hasattr(app_module, "MainFrame"):
@@ -63,7 +107,7 @@ def run(report_path):
         assert spoken[-1] == "1 song found", spoken[-3:]
         assert find("zzzz") == [] and f.result_text() == "No songs found"
         find("examples")
-        f.on_open()
+        f.on_open_pdf()
         assert os.path.isfile(opened[-1]) and "Examples" in opened[-1]
 
         new = os.path.join(temp, "scan.pdf")
@@ -81,6 +125,33 @@ def run(report_path):
         other.remove(other.search("new singer")[0])
         other.reload()
         assert not other.search("new singer")
+        # Reading songs: real text, a sideways page, and a page that is only a picture.
+        for turn in (0, 90, 180, 270):
+            text, recognised = app_module.reader.read(text_pdf(temp, turn), temp)
+            assert not recognised and "Verse 1\nC      G\nWalking by the river" in text.replace("  \n", "\n") or squash(
+                text) == "Made Up Song Verse 1 C G Walking by the river", (turn, text)
+        picture = picture_pdf(temp)
+        name = f.library.add(picture, "Picture Song", "")
+        f.library.reload()
+        find("picture song")
+        assert f.selected().filename == name
+        if sys.platform in ("darwin", "win32"):
+            start = time.time()
+            f.on_open()
+            yield lambda: f.reader_window is not None and f.reader_window.text.GetValue()
+            first = time.time() - start
+            text = f.reader_window.text.GetValue()
+            note(f"Recognised in {first:.1f} seconds:", repr(text))
+            assert "walking by the river" in squash(text).lower(), text
+            assert any("picture" in s for s in spoken), spoken[-4:]
+            if app_module.MAC:
+                note("Reader name:", str(app_module.mac_support.native(f.reader_window.text).accessibilityLabel()))
+            f.reader_window.EndModal(wx.ID_CANCEL)
+            yield lambda: f.reader_window is None
+            start = time.time()
+            again, _ = app_module.reader.read(f.library.path(f.selected()), f.library.text_folder)
+            note(f"Second time: {time.time() - start:.2f} seconds")
+            assert again == text
         d = app_module.SongDialog(f, "A", "B")
         if app_module.MAC:
             labels = [str(app_module.mac_support.native(c).accessibilityLabel())
