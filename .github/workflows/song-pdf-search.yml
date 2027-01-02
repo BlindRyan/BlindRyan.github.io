@@ -21,23 +21,15 @@ jobs:
       matrix:
         include:
           - {name: Windows, os: windows-latest}
-          - {name: Mac, os: macos-26}
+          - {name: Mac with Apple chip, os: macos-26, pkg: Song-PDF-Search-Mac.pkg}
+          - {name: Mac with Intel chip, os: macos-15-intel, pkg: Song-PDF-Search-Mac-Intel.pkg}
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        if: runner.os == 'Windows'
         with: {python-version: '3.13'}
-      - name: Get Python for both kinds of Mac
-        if: runner.os == 'macOS'
-        run: |
-          curl -fsSLo /tmp/python.pkg https://www.python.org/ftp/python/3.13.1/python-3.13.1-macos11.pkg
-          pkgutil --check-signature /tmp/python.pkg | head -4
-          sudo installer -pkg /tmp/python.pkg -target /
-          /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 -m venv /tmp/venv
-          echo /tmp/venv/bin >> "$GITHUB_PATH"
       - name: Build the app
         run: |
           python -m pip install -r requirements.txt
@@ -68,16 +60,12 @@ jobs:
         if: runner.os == 'macOS'
         timeout-minutes: 12
         run: |
-          bash build_pkg.sh
-          sudo installer -pkg out/Song-PDF-Search-Mac.pkg -target /
+          bash build_pkg.sh ${{ matrix.pkg }}
+          sudo installer -pkg out/${{ matrix.pkg }} -target /
           app="/Applications/Song PDF Search.app"; run="$app/Contents/MacOS/Song PDF Search"
           codesign --verify --deep --strict "$app"; lipo -archs "$run"
           "$run" --self-test "$PWD/report.txt" || { cat report.txt; exit 1; }
           cat report.txt
-          sudo softwareupdate --install-rosetta --agree-to-license || true
-          echo "As an Intel Mac would run it:"
-          arch -x86_64 "$run" --self-test "$PWD/intel.txt" || echo "Intel check did not pass"
-          cat intel.txt || true
           open "$app"; sleep 8; pgrep -fl "Song PDF Search"
       - name: Publish the test version
         env:
@@ -87,4 +75,8 @@ jobs:
           tag="song-pdf-search-v$version-test"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
             --title "Song PDF Search $version (test version)" --notes "No songs are included. Add your own PDFs." || sleep 5
-          gh release upload "$tag" out/Song-PDF-Search-* --clobber
+          # A file that people may already be using is never swapped: change the version instead.
+          for f in out/Song-PDF-Search-*; do
+            gh release view "$tag" --json assets -q '.assets[].name' | grep -qx "$(basename "$f")" \
+              || gh release upload "$tag" "$f"
+          done

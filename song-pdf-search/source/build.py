@@ -8,8 +8,7 @@ version = re.search(r'APP_VERSION = "([\d.]+)"', open("song_pdf_search.py", enco
 command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--windowed",
            "--name", NAME, "--icon", "icon.png", "--exclude-module", "numpy"]
 if sys.platform == "darwin":
-    # Runs on Apple and Intel Macs.
-    command += ["--target-arch", "universal2", "--osx-bundle-identifier", "io.github.blindryan.songpdfsearch"]
+    command += ["--osx-bundle-identifier", "io.github.blindryan.songpdfsearch"]
 else:
     command += ["--collect-all", "accessible_output2"]
 subprocess.run(command + ["song_pdf_search.py"], check=True)

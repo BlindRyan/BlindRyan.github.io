@@ -13,7 +13,7 @@ cat > dist.xml <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
   <title>Song PDF Search $version</title>
-  <options customize="never" hostArchitectures="arm64,x86_64" require-scripts="false"/>
+  <options customize="never" hostArchitectures="$(uname -m)" require-scripts="false"/>
   <domains enable_localSystem="true"/>
   <volume-check><allowed-os-versions><os-version min="11.0"/></allowed-os-versions></volume-check>
   <choices-outline><line choice="app"/></choices-outline>
@@ -21,4 +21,4 @@ cat > dist.xml <<XML
   <pkg-ref id="io.github.blindryan.songpdfsearch" version="$version">app.pkg</pkg-ref>
 </installer-gui-script>
 XML
-productbuild --distribution dist.xml --package-path . out/Song-PDF-Search-Mac.pkg
+productbuild --distribution dist.xml --package-path . "out/$1"
