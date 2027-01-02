@@ -1,0 +1,10 @@
+build/
+dist/
+out/
+pkgroot/
+*.pkg
+*.spec
+*.plist
+dist.xml
+icon.ico
+__pycache__/

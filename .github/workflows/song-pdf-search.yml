@@ -1,0 +1,90 @@
+name: Build Song PDF Search
+
+on:
+  push:
+    branches: [song-pdf-search]
+    paths: ['song-pdf-search/source/**', '.github/workflows/song-pdf-search.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+    working-directory: song-pdf-search/source
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Windows, os: windows-latest}
+          - {name: Mac, os: macos-26}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Windows'
+        with: {python-version: '3.13'}
+      - name: Get Python for both kinds of Mac
+        if: runner.os == 'macOS'
+        run: |
+          curl -fsSLo /tmp/python.pkg https://www.python.org/ftp/python/3.13.1/python-3.13.1-macos11.pkg
+          pkgutil --check-signature /tmp/python.pkg | head -4
+          sudo installer -pkg /tmp/python.pkg -target /
+          /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 -m venv /tmp/venv
+          echo /tmp/venv/bin >> "$GITHUB_PATH"
+      - name: Build the app
+        run: |
+          python -m pip install -r requirements.txt
+          python build.py
+      - name: Make the Windows installer, install it and check
+        if: runner.os == 'Windows'
+        timeout-minutes: 12
+        run: |
+          python -c "from PIL import Image; Image.open('icon.png').save('icon.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
+          test -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" || choco install innosetup --version 6.4.3 -y --no-progress
+          version=$(sed -n 's/^APP_VERSION = "\(.*\)".*/\1/p' song_pdf_search.py | tr -d '\r')
+          MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$version" installer.iss | tail -3
+          cat > check.ps1 <<'PS'
+          $p = Start-Process .\out\Song-PDF-Search-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/TASKS=desktopicon' -PassThru
+          $h = $p.Handle
+          if (-not $p.WaitForExit(180000) -or $p.ExitCode) { throw 'Setup failed' }
+          $s = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Song PDF Search.lnk')
+          $s.TargetPath
+          $p = Start-Process $s.TargetPath -ArgumentList '--self-test',"$pwd\report.txt" -PassThru
+          $h = $p.Handle
+          $done = $p.WaitForExit(200000)
+          Get-Process | Where-Object MainWindowTitle | Select-Object Name, MainWindowTitle | Out-String
+          Get-Content report.txt
+          if (-not $done -or $p.ExitCode) { throw "Self-test failed, finished: $done" }
+          PS
+          pwsh -File check.ps1
+      - name: Make the Mac installer, install it and check
+        if: runner.os == 'macOS'
+        timeout-minutes: 12
+        run: |
+          bash build_pkg.sh
+          sudo installer -pkg out/Song-PDF-Search-Mac.pkg -target /
+          app="/Applications/Song PDF Search.app"; run="$app/Contents/MacOS/Song PDF Search"
+          codesign --verify --deep --strict "$app"; lipo -archs "$run"
+          "$run" --self-test "$PWD/report.txt" || { cat report.txt; exit 1; }
+          cat report.txt
+          sudo softwareupdate --install-rosetta --agree-to-license || true
+          echo "As an Intel Mac would run it:"
+          arch -x86_64 "$run" --self-test "$PWD/intel.txt" || echo "Intel check did not pass"
+          cat intel.txt || true
+          open "$app"; sleep 8; pgrep -fl "Song PDF Search"
+      - name: Publish the test version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^APP_VERSION = "\(.*\)".*/\1/p' song_pdf_search.py | tr -d '\r')
+          tag="song-pdf-search-v$version-test"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
+            --title "Song PDF Search $version (test version)" --notes "No songs are included. Add your own PDFs." || sleep 5
+          gh release upload "$tag" out/Song-PDF-Search-* --clobber
